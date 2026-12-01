@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto'
 import BookingRepository from '../../Domains/bookings/BookingRepository.js'
 import InvariantError from '../../Commons/exceptions/InvariantError.js'
+import NotFoundError from '../../Commons/exceptions/NotFoundError.js'
 
 class BookingRepositoryPostgres extends BookingRepository {
   /* istanbul ignore next */
@@ -116,6 +117,34 @@ class BookingRepositoryPostgres extends BookingRepository {
       limit,
       total,
       totalPages: total > 0 ? Math.ceil(total / limit) : 0,
+    }
+  }
+
+  async getBookingById(bookingId) {
+    const query = {
+      text: `SELECT 
+              b.id,
+              b.room_id,
+              b.tenant_id,
+              r.owner_id,
+              b.start_date,
+              b.status
+            FROM bookings b
+            JOIN rooms r ON b.room_id = r.id
+            WHERE b.id = $1`,
+      values: [bookingId],
+    }
+
+    const result = await this._pool.query(query)
+    if(!result.rows[0]) {
+      throw new NotFoundError('Booking tidak ditemukan')
+    }
+
+    const row = result.rows[0]
+
+    return {
+      ...row,
+      start_date:  row.start_date.toLocaleDateString('en-CA'),
     }
   }
 

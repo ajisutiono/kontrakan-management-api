@@ -7,6 +7,7 @@ import RoomsTableTestHelper from '../../../../tests/RoomsTableTestHelper.js'
 import UsersTableTestHelper from '../../../../tests/UsersTableTestHelper.js'
 import BookingRepositoryPostgres from '../BookingRespositoryPostgres.js'
 import InvariantError from '../../../Commons/exceptions/InvariantError.js'
+import NotFoundError from '../../../Commons/exceptions/NotFoundError.js'
 
 describe('BookingRepositoryPostgres', () => {
   afterEach(async () => {
@@ -146,9 +147,9 @@ describe('BookingRepositoryPostgres', () => {
 
       await expect(bookingRepositoryPostgres.addBooking({
         room_id: roomId,
-        tenant_id: randomUUID(), // tenant tidak ada -> foreign key error
+        tenant_id: randomUUID(),
         start_date: '2026-09-04',
-      })).rejects.toThrow()
+      })).rejects.toMatchObject({ code: '23503' })
 
       // kamar harus tetap available, karena seluruh query dibatalkan
       const room = await RoomsTableTestHelper.findRoomById(roomId)
@@ -299,6 +300,55 @@ describe('BookingRepositoryPostgres', () => {
       expect(result.data).toEqual([])
       expect(result.total).toBe(0)
       expect(result.totalPages).toBe(0)
+    })
+  })
+
+  describe('getBookingById function', () => {
+    let ownerId
+    let tenantId
+    let roomId
+    let bookingId
+
+    beforeEach(async () => {
+      ownerId = randomUUID()
+      tenantId = randomUUID()
+      roomId = randomUUID()
+      bookingId = randomUUID()
+
+      await UsersTableTestHelper.addUser({ id: ownerId, email: `${ownerId}@test.com`, role: 'owner' })
+      await UsersTableTestHelper.addUser({ id: tenantId, email: `${tenantId}@test.com`, role: 'tenant' })
+
+      await RoomsTableTestHelper.addRoom({ id: roomId, owner_id: ownerId, room_number: '01', price: 250000 })
+      await BookingsTableTestHelper.addBooking({ id: bookingId, room_id: roomId, tenant_id: tenantId, start_date: '2026-12-01', status: 'active' })
+
+    })
+
+    it('should return booking with owner_id of the room', async() => {
+      const repository = new BookingRepositoryPostgres({ pool })
+
+      const result = await repository.getBookingById(bookingId)
+
+      expect(result).toEqual({
+        id: bookingId,
+        room_id: roomId,
+        tenant_id: tenantId,
+        owner_id: ownerId,
+        start_date: '2026-12-01',
+        status: 'active',
+      })
+    })
+
+    it('should throw NotFoundError when booking not found', async() => {
+      const repository = new BookingRepositoryPostgres({ pool })
+
+      const notFoundBookingId = randomUUID()
+      
+
+      await expect(repository.getBookingById(notFoundBookingId))
+        .rejects.toThrow('Booking tidak ditemukan')
+      await expect(repository.getBookingById(notFoundBookingId))
+        .rejects.toThrow(NotFoundError)
+
     })
   })
 })

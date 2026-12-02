@@ -1,4 +1,4 @@
-import asyncHandler from '../../../../Commons/utils/asyncHandler'
+import asyncHandler from '../../../../Commons/utils/asyncHandler.js'
 
 class BookingsController {
   constructor(container) {
@@ -16,6 +16,24 @@ class BookingsController {
     res.status(201).json({
       status: 'success',
       data: registeredBooking
+    })
+  })
+
+  cancelBooking = asyncHandler(async (req, res) => {
+    const cancelledBookingUseCase = this._container.resolve('cancelBookingUseCase')
+    const {id: bookingId} = req.params
+    const userId = req.user.id
+    const role = req.user.role
+
+    const cancelBooking = await cancelledBookingUseCase.execute({
+      bookingId,
+      userId,
+      role
+    })
+
+    res.status(200).json({
+      status: 'success',
+      data: cancelBooking
     })
   })
 }

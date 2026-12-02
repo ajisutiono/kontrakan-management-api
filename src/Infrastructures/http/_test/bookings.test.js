@@ -463,4 +463,248 @@ describe('Bookings API', () => {
       })
     })
   })
+
+  describe('when PATCH /api/bookings/:id/cancel', () => {
+    /*
+    Skenario:
+    1. 401 tanpa token
+    2. 401 token invalid
+    3. 403 tenant bukan pemilik booking
+    4. 403 owner bukan pemilik room
+    5. 404 booking tidak ada
+    6. 400 booking sudah cancelled
+    7. 403 (bukan 400) saat non-pemilik membatalkan booking yang sudah cancelled
+    8. 200 tenant membatalkan booking miliknya
+    9. 200 owner membatalkan booking di room miliknya
+    10. room bisa dipesan lagi setelah booking dibatalkan
+    */
+    let ownerId
+    let tenantId
+    let roomId
+    let bookingId
+
+    const login = async (email) => {
+      const response = await request(server)
+        .post('/api/authentications')
+        .send({ email, password: 'Password1!' })
+
+      return response.body.data.accessToken
+    }
+
+    beforeEach(async () => {
+      const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+      ownerId = randomUUID()
+      tenantId = randomUUID()
+      roomId = randomUUID()
+      bookingId = randomUUID()
+
+      await UsersTableTestHelper.addUser({ id: ownerId, name: 'Owner Name', email: 'owner@mail.com', password: hashedPassword, role: 'owner' })
+      await UsersTableTestHelper.addUser({ id: tenantId, name: 'Tenant Name', email: 'tenant@mail.com', password: hashedPassword, role: 'tenant' })
+
+      await RoomsTableTestHelper.addRoom({ id: roomId, owner_id: ownerId, room_number: '01', status: 'booked' })
+
+      await BookingsTableTestHelper.addBooking({
+        id: bookingId,
+        room_id: roomId,
+        tenant_id: tenantId,
+        start_date: '2026-12-01',
+        status: 'active',
+      })
+    })
+
+    // AUTHENTICATION
+    describe('authentication', () => {
+      it('should response 401 when no access token provided', async () => {
+        const response = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+
+        expect(response.status).toBe(401)
+      })
+
+      it('should response 401 when access token is invalid', async () => {
+        const response = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', 'Bearer invalid_token')
+
+        expect(response.status).toBe(401)
+      })
+    })
+
+    // AUTHORIZATION
+    describe('authorization', () => {
+      it('should response 403 when tenant is not the owner of the booking', async () => {
+        const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+        await UsersTableTestHelper.addUser({
+          name: 'Other Tenant',
+          email: 'othertenant@mail.com',
+          password: hashedPassword,
+          role: 'tenant',
+        })
+
+        const accessToken = await login('othertenant@mail.com')
+
+        const response = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(403)
+
+        // booking dan room tidak boleh berubah
+        const booking = await BookingsTableTestHelper.findBookingById(bookingId)
+        expect(booking.status).toBe('active')
+
+        const room = await RoomsTableTestHelper.findRoomById(roomId)
+        expect(room.status).toBe('booked')
+      })
+
+      it('should response 403 when owner is not the owner of the room', async () => {
+        const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+        await UsersTableTestHelper.addUser({
+          name: 'Other Owner',
+          email: 'otherowner@mail.com',
+          password: hashedPassword,
+          role: 'owner',
+        })
+
+        const accessToken = await login('otherowner@mail.com')
+
+        const response = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(403)
+
+        const booking = await BookingsTableTestHelper.findBookingById(bookingId)
+        expect(booking.status).toBe('active')
+      })
+    })
+
+    // NOT FOUND
+    describe('not found', () => {
+      it('should response 404 when booking does not exist', async () => {
+        const accessToken = await login('tenant@mail.com')
+
+        const response = await request(server)
+          .patch(`/api/bookings/${randomUUID()}/cancel`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(404)
+      })
+    })
+
+    // BUSINESS RULE
+    describe('business rule', () => {
+      it('should response 400 when booking is already cancelled', async () => {
+        const accessToken = await login('tenant@mail.com')
+
+        // pembatalan pertama berhasil
+        const first = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(first.status).toBe(200)
+
+        // pembatalan kedua ditolak
+        const second = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(second.status).toBe(400)
+      })
+
+      it('should response 403, not 400, when a non-owner cancels an already cancelled booking', async () => {
+        const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+        await UsersTableTestHelper.addUser({
+          name: 'Other Tenant',
+          email: 'othertenant@mail.com',
+          password: hashedPassword,
+          role: 'tenant',
+        })
+
+        const tenantToken = await login('tenant@mail.com')
+        const otherTenantToken = await login('othertenant@mail.com')
+
+        await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${tenantToken}`)
+
+        // orang yang tidak berhak tidak boleh tahu status booking milik orang lain
+        const response = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${otherTenantToken}`)
+
+        expect(response.status).toBe(403)
+      })
+    })
+
+    // SUCCESS
+    describe('success response', () => {
+      it('should response 200 when tenant cancels own booking', async () => {
+        const accessToken = await login('tenant@mail.com')
+
+        const response = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(200)
+        expect(response.body.status).toBe('success')
+        expect(response.body.data).toMatchObject({
+          id: bookingId,
+          room_id: roomId,
+          tenant_id: tenantId,
+          start_date: '2026-12-01',
+          status: 'cancelled',
+        })
+
+        const booking = await BookingsTableTestHelper.findBookingById(bookingId)
+        expect(booking.status).toBe('cancelled')
+
+        const room = await RoomsTableTestHelper.findRoomById(roomId)
+        expect(room.status).toBe('available')
+      })
+
+      it('should response 200 when owner cancels a booking in own room', async () => {
+        const accessToken = await login('owner@mail.com')
+
+        const response = await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(200)
+        expect(response.body.data.status).toBe('cancelled')
+
+        const booking = await BookingsTableTestHelper.findBookingById(bookingId)
+        expect(booking.status).toBe('cancelled')
+
+        const room = await RoomsTableTestHelper.findRoomById(roomId)
+        expect(room.status).toBe('available')
+      })
+
+      it('should allow the room to be booked again after the booking is cancelled', async () => {
+        const tenantToken = await login('tenant@mail.com')
+
+        await request(server)
+          .patch(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${tenantToken}`)
+
+        const response = await request(server)
+          .post('/api/bookings')
+          .set('Authorization', `Bearer ${tenantToken}`)
+          .send({
+            room_id: roomId,
+            start_date: '2026-12-15',
+          })
+
+        expect(response.status).toBe(201)
+        expect(response.body.data.status).toBe('active')
+
+        const room = await RoomsTableTestHelper.findRoomById(roomId)
+        expect(room.status).toBe('booked')
+      })
+    })
+  })
 })

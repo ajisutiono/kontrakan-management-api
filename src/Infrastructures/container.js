@@ -30,6 +30,7 @@ import UpdateRoomUseCase from '../Applications/use_case/UpdateRoomUseCase.js'
 import DeleteRoomUseCase from '../Applications/use_case/DeleteRoomUseCase.js'
 import AddBookingUseCase from '../Applications/use_case/AddBookingUseCase.js'
 import GetMyBookingsUseCase from '../Applications/use_case/GetMyBookingsUseCase.js'
+import CancelBookingUseCase from '../Applications/use_case/CancelBookingUseCase.js'
 
 const container = createContainer()
 
@@ -65,6 +66,7 @@ container.register({
   deleteRoomUseCase: asClass(DeleteRoomUseCase).singleton(),
   addBookingUseCase: asClass(AddBookingUseCase).singleton(),
   getMyBookingsUseCase: asClass(GetMyBookingsUseCase).singleton(),
+  cancelBookingUseCase: asClass(CancelBookingUseCase).singleton(),
 })
 
 export default container

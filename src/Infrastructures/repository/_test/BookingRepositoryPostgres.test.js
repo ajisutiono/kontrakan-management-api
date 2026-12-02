@@ -323,7 +323,7 @@ describe('BookingRepositoryPostgres', () => {
 
     })
 
-    it('should return booking with owner_id of the room', async() => {
+    it('should return booking with owner_id of the room', async () => {
       const repository = new BookingRepositoryPostgres({ pool })
 
       const result = await repository.getBookingById(bookingId)
@@ -338,17 +338,89 @@ describe('BookingRepositoryPostgres', () => {
       })
     })
 
-    it('should throw NotFoundError when booking not found', async() => {
+    it('should throw NotFoundError when booking not found', async () => {
       const repository = new BookingRepositoryPostgres({ pool })
 
       const notFoundBookingId = randomUUID()
-      
+
 
       await expect(repository.getBookingById(notFoundBookingId))
         .rejects.toThrow('Booking tidak ditemukan')
       await expect(repository.getBookingById(notFoundBookingId))
         .rejects.toThrow(NotFoundError)
 
+    })
+  })
+
+  describe('cancelBookingById function', () => {
+    let ownerId
+    let tenantId
+    let roomId
+    let bookingId
+
+    beforeEach(async () => {
+      ownerId = randomUUID()
+      tenantId = randomUUID()
+      roomId = randomUUID()
+      bookingId = randomUUID()
+
+      await UsersTableTestHelper.addUser({ id: ownerId, email: `${ownerId}@test.com`, role: 'owner' })
+      await UsersTableTestHelper.addUser({ id: tenantId, email: `${tenantId}@test.com`, role: 'tenant' })
+
+      await RoomsTableTestHelper.addRoom({ id: roomId, owner_id: ownerId, room_number: '01', status: 'booked' })
+    })
+
+    it('should cancel booking and set room status to available', async () => {
+      await BookingsTableTestHelper.addBooking({
+        id: bookingId,
+        room_id: roomId,
+        tenant_id: tenantId,
+        start_date: '2026-12-01',
+        status: 'active',
+      })
+
+      const repository = new BookingRepositoryPostgres({ pool })
+
+      const result = await repository.cancelBookingById(bookingId)
+
+      expect(result).toEqual({
+        id: bookingId,
+        room_id: roomId,
+        tenant_id: tenantId,
+        start_date: '2026-12-01',
+        status: 'cancelled',
+      })
+
+      const booking = await BookingsTableTestHelper.findBookingById(bookingId)
+      expect(booking.status).toBe('cancelled')
+
+      const room = await RoomsTableTestHelper.findRoomById(roomId)
+      expect(room.status).toBe('available')
+    })
+
+    it('should throw InvariantError and not change room when booking is already cancelled', async () => {
+      await BookingsTableTestHelper.addBooking({
+        id: bookingId,
+        room_id: roomId,
+        tenant_id: tenantId,
+        start_date: '2026-12-01',
+        status: 'cancelled',
+      })
+
+      const repository = new BookingRepositoryPostgres({ pool })
+
+      await expect(repository.cancelBookingById(bookingId))
+        .rejects.toThrow(InvariantError)
+
+      const room = await RoomsTableTestHelper.findRoomById(roomId)
+      expect(room.status).toBe('booked')
+    })
+
+    it('should throw InvariantError when booking does not exist', async () => {
+      const repository = new BookingRepositoryPostgres({ pool })
+
+      await expect(repository.cancelBookingById(randomUUID()))
+        .rejects.toThrow(InvariantError)
     })
   })
 })

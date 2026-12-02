@@ -148,6 +148,37 @@ class BookingRepositoryPostgres extends BookingRepository {
     }
   }
 
+  async cancelBookingById(bookingId) {
+    const query = {
+      text: `WITH cancelled_booking AS (
+              UPDATE bookings
+              SET status = 'cancelled', updated_at = NOW()
+              WHERE id = $1::uuid AND status = 'active'
+              RETURNING id, room_id, tenant_id, start_date, status),
+            freed_room AS (
+              UPDATE rooms
+              SET status = 'available', updated_at = NOW()
+              WHERE id IN (SELECT room_id FROM cancelled_booking)
+              RETURNING id)
+            SELECT id, room_id, tenant_id, start_date, status
+            FROM cancelled_booking
+            `,
+      values: [bookingId]
+    }
+
+    const result = await this._pool.query(query)
+    const row = result.rows[0]
+
+    if (!row) {
+      throw new InvariantError('Booking ini sudah dibatalkan atau tidak ditemukan')
+    }
+
+    return {
+      ...row,
+      start_date: row.start_date.toLocaleDateString('en-CA'),
+    }
+  }
+
 }
 
 export default BookingRepositoryPostgres

@@ -335,17 +335,17 @@ npm run start:dev
 
 ```env
 HOST=localhost
-PORT=5000
+PORT=3000
 
 PGHOST=localhost
 PGPORT=5432
-PGDATABASE=kontrakan_db
+PGDATABASE=your_db
 PGUSER=postgres
 PGPASSWORD=yourpassword
 
-ACCESS_TOKEN_SECRET=your_access_token_secret
-REFRESH_TOKEN_SECRET=your_refresh_token_secret
-ACCESS_TOKEN_AGE=900
+ACCESS_TOKEN_KEY=your_access_token_secret
+REFRESH_TOKEN_KEY=your_refresh_token_secret
+ACCESS_TOKEN_AGE=1800
 ```
 
 ### Running tests

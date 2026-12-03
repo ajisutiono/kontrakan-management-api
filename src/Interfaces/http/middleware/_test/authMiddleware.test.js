@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import authMiddleware from '../authMiddleware.js'
 import AuthenticationError from '../../../../Commons/exceptions/AuthenticationError.js'
-import AuthorizationError from '../../../../Commons/exceptions/AuthorizationError.js'
 
 describe('authMiddleware', () => {
   it('should call next without error when token valid', async() => {

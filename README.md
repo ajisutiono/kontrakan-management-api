@@ -131,10 +131,11 @@ Content-Type: application/json
 {
   "status": "success",
   "data": {
-    "id": "uuid",
-    "name": "User Name",
-    "email": "user@mail.com",
-    "role": "owner"
+    "registeredUser": {
+      "id": "uuid",
+      "name": "User Name",
+      "role": "owner"
+    }
   }
 }
 ```

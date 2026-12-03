@@ -19,6 +19,9 @@ const requiredEnvVars = [
   'PGDATABASE',
   'HOST',
   'PORT',
+  'ACCESS_TOKEN_KEY',
+  'REFRESH_TOKEN_KEY',
+  'ACCESS_TOKEN_AGE',
 ]
 
 requiredEnvVars.forEach((key) => {

@@ -10,7 +10,9 @@ class JwtTokenManager extends TokenManager {
   }
 
   async createAccessToken(payload){
-    return this._jwt.sign(payload, config.token.accessTokenKey)
+    return this._jwt.sign(payload, config.token.accessTokenKey, {
+      expiresIn: config.token.accessTokenAge,
+    })
   }
 
   async createRefreshToken(payload) {

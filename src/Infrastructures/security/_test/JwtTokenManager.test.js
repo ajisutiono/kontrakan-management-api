@@ -1,12 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import jwt from 'jsonwebtoken'
 
 import config from '../../../Commons/config.js'
 import InvariantError from '../../../Commons/exceptions/InvariantError.js'
-import JwtTokenManager from '../JwtTokenManager.js'
 import AuthorizationError from '../../../Commons/exceptions/AuthorizationError.js'
+import JwtTokenManager from '../JwtTokenManager.js'
 
 describe('JwtTokenManager', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   describe('createAccessToken function', () => {
     it('should create accessToken correctly', async() => {
       const payload = {
@@ -21,8 +25,22 @@ describe('JwtTokenManager', () => {
 
       const accessToken = await jwtTokenManager.createAccessToken(payload)
 
-      expect(mockJwtToken.sign).toBeCalledWith(payload, config.token.accessTokenKey)
+      expect(mockJwtToken.sign).toBeCalledWith(
+        payload,
+        config.token.accessTokenKey,
+        { expiresIn: config.token.accessTokenAge },
+      )
       expect(accessToken).toBe('mock_token')
+    })
+
+    it('should contain exp equal to iat + accessTokenAge', async () => {
+      const jwtTokenManager = new JwtTokenManager({ jwt })
+
+      const token = await jwtTokenManager.createAccessToken({ email: 'testing@mail.com' })
+      const { iat, exp } = await jwtTokenManager.decodePayload(token)
+
+      expect(exp).toBeDefined()
+      expect(exp - iat).toBe(config.token.accessTokenAge)
     })
   })
 
@@ -38,16 +56,15 @@ describe('JwtTokenManager', () => {
 
       const jwtTokenManager = new JwtTokenManager({jwt: mockJwtToken})
 
-      const accessToken = await jwtTokenManager.createRefreshToken(payload)
+      const refreshToken = await jwtTokenManager.createRefreshToken(payload)
 
       expect(mockJwtToken.sign).toBeCalledWith(payload, config.token.refreshTokenKey)
-      expect(accessToken).toBe('mock_token')
+      expect(refreshToken).toBe('mock_token')
     })
   })
 
   describe('verifyRefreshToken function', () => {
     it('should throw InvariantError when verification failed', async () => {
-      // pakai spyOn — jwt asli tapi kita paksa throw
       const jwtTokenManager = new JwtTokenManager({jwt})
       vi.spyOn(jwt, 'verify').mockImplementationOnce(() => {
         throw new Error('invalid token')
@@ -60,7 +77,6 @@ describe('JwtTokenManager', () => {
     })
 
     it('should not throw when refresh token valid', async () => {
-      // pakai spyOn — jwt asli tapi kita paksa sukses
       const jwtTokenManager = new JwtTokenManager({jwt})
       vi.spyOn(jwt, 'verify').mockImplementationOnce(() => ({ email: 'testing@mail.com' }))
 
@@ -86,7 +102,6 @@ describe('JwtTokenManager', () => {
 
   describe('verifyAccessToken function', () => {
     it('should throw AuthorizationError when verification token failed', async () => {
-      // pakai spyOn — jwt asli tapi kita paksa throw
       const jwtTokenManager = new JwtTokenManager({jwt})
       vi.spyOn(jwt, 'verify').mockImplementationOnce(() => {
         throw new Error('authorization error')
@@ -104,6 +119,17 @@ describe('JwtTokenManager', () => {
 
       await expect(jwtTokenManager.verifyAccessToken('valid_token'))
         .resolves.not.toThrow()
+    })
+
+    it('should reject expired access token', async () => {
+      vi.useFakeTimers()
+      const jwtTokenManager = new JwtTokenManager({ jwt })
+
+      const token = await jwtTokenManager.createAccessToken({ email: 'testing@mail.com' })
+      vi.advanceTimersByTime((config.token.accessTokenAge + 1) * 1000)
+
+      await expect(jwtTokenManager.verifyAccessToken(token))
+        .rejects.toBeInstanceOf(AuthorizationError)
     })
   })
 })

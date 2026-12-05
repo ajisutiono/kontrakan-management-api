@@ -366,3 +366,7 @@ npm test
 - API documentation (OpenAPI / Swagger UI)
 - Tenant management
 - Payment management
+
+**Live API:** https://kontrakan-management-api-production.up.railway.app
+
+> Hosted on a free tier. The first request after a period of inactivity may be slow while the service wakes up.

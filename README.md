@@ -4,6 +4,13 @@ A REST API for managing rental properties (boarding houses / kost), built with *
 
 > Built as a backend portfolio project, with a focus on scalable architecture, testability, and code quality.
 
+## Roadmap
+
+- CI that runs the test suite on every push
+- API documentation (OpenAPI / Swagger UI)
+- Tenant management
+- Payment management
+
 ---
 
 ## Architecture
@@ -360,12 +367,6 @@ npm test
 
 ---
 
-## Roadmap
-
-- Deployment with a public URL, Dockerfile, and CI that runs the test suite
-- API documentation (OpenAPI / Swagger UI)
-- Tenant management
-- Payment management
 
 **Live API:** https://kontrakan-management-api-production.up.railway.app
 

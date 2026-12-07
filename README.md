@@ -1,15 +1,15 @@
 # Kontrakan Management API
 
+![CI](https://github.com/ajisutiono/kontrakan-management-api/actions/workflows/ci.yml/badge.svg)
+
 A REST API for managing rental properties (boarding houses / kost), built with **Clean Architecture** and strict **separation of concerns** — explicitly separating business logic, infrastructure, and HTTP layers.
 
 > Built as a backend portfolio project, with a focus on scalable architecture, testability, and code quality.
 
-## Roadmap
+**Live API:** https://kontrakan-management-api-production.up.railway.app
 
-- CI that runs the test suite on every push
-- API documentation (OpenAPI / Swagger UI)
-- Tenant management
-- Payment management
+> Hosted on a free tier. The first request after a period of inactivity may be slow while the service wakes up.
+
 
 ---
 
@@ -367,7 +367,8 @@ npm test
 
 ---
 
+## Roadmap
 
-**Live API:** https://kontrakan-management-api-production.up.railway.app
-
-> Hosted on a free tier. The first request after a period of inactivity may be slow while the service wakes up.
+- API documentation (OpenAPI / Swagger UI)
+- Tenant management
+- Payment management

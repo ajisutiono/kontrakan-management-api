@@ -70,6 +70,31 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError.message).toBe('tidak dapat membuat user baru karena nama mengandung karakter terlarang')
     })
 
+    // RegexPasswordValidator errors
+    it('should translate REGEX_PASSWORD_VALIDATOR.MISSING_UPPERCASE correctly', () => {
+      const error = new Error('REGEX_PASSWORD_VALIDATOR.MISSING_UPPERCASE')
+      const translatedError = DomainErrorTranslator.translate(error)
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe('tidak dapat membuat user baru karena password harus mengandung huruf besar')
+    })
+
+    it('should translate REGEX_PASSWORD_VALIDATOR.MISSING_NUMBER correctly', () => {
+      const error = new Error('REGEX_PASSWORD_VALIDATOR.MISSING_NUMBER')
+      const translatedError = DomainErrorTranslator.translate(error)
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe('tidak dapat membuat user baru karena password harus mengandung angka')
+    })
+
+    it('should translate REGEX_PASSWORD_VALIDATOR.MISSING_SYMBOL correctly', () => {
+      const error = new Error('REGEX_PASSWORD_VALIDATOR.MISSING_SYMBOL')
+      const translatedError = DomainErrorTranslator.translate(error)
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe('tidak dapat membuat user baru karena password harus mengandung simbol')
+    })
+
     // 500 error
     it('should return the same error when error message is not recognized', () => {
       const error = new Error('UNKNOWN_ERROR')

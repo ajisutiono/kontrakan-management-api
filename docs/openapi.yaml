@@ -1,0 +1,39 @@
+openapi: 3.0.3
+
+info:
+  title: Kontrakan Management API
+  description: REST API for managing rental properties (kontrakan and kost)
+  version: 1.0.0
+
+servers:
+  - url: https://kontrakan-management-api-production.up.railway.app
+    description: Production
+  - url: http://localhost:3000
+    description: Local
+
+tags:
+  - name: Authentication
+  - name: Rooms
+  - name: Bookings
+  - name: Dashboard
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: fail
+        message:
+          type: string
+          example: Invalid access token
+  
+paths: {}
+  

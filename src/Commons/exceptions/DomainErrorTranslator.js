@@ -12,6 +12,11 @@ const DomainErrorTranslator = {
     'REGISTER_USER.INVALID_ROLE': new InvariantError('tidak dapat membuat user baru karena role tidak valid'),
     'REGISTER_USER.NAME_CONTAIN_RESTRICTED_CHARACTER': new InvariantError('tidak dapat membuat user baru karena nama mengandung karakter terlarang'),
 
+    // RegexPasswordValidator errors
+    'REGEX_PASSWORD_VALIDATOR.MISSING_UPPERCASE': new InvariantError('tidak dapat membuat user baru karena password harus mengandung huruf besar'),
+    'REGEX_PASSWORD_VALIDATOR.MISSING_NUMBER': new InvariantError('tidak dapat membuat user baru karena password harus mengandung angka'),
+    'REGEX_PASSWORD_VALIDATOR.MISSING_SYMBOL': new InvariantError('tidak dapat membuat user baru karena password harus mengandung simbol'),
+   
     // LoginUser errors
     'LOGIN_USER.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError('harus memasukkan email dan password'),
     'LOGIN_USER.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError('email dan password harus string'),

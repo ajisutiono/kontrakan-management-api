@@ -35,5 +35,79 @@ components:
           type: string
           example: Invalid access token
   
-paths: {}
-  
+paths: 
+  /api/users:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      description: Create an owner or tenant account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+                - role
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                  description: >-
+                    Letters, numbers, underscores, spaces, apostrophes, periods, and hyphens only. Maximum 100 characters.
+                  example: Example User
+                email:
+                  type: string
+                  maxLength: 100
+                  description: Must contain "@". Maximum 100 characters.
+                  example: email_user@mail.com
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  description: >-
+                    At least 8 characters, with at least one uppercase letter, one number, and one symbol.
+                  example: Password1!
+                role:
+                  type: string
+                  enum:
+                    - owner
+                    - tenant
+                  example: owner
+      responses:
+        '201':
+          description: User registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      registeredUser:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+                          name:
+                            type: string
+                            example: Example User
+                          role:
+                            type: string
+                            example: owner
+        '400':
+          description: >-
+              Invalid payload: missing property, wrong data type, invalid name, invalid or too long email, weak password (see the password rules), invalid role, or email already registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

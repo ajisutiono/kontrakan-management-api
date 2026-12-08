@@ -111,3 +111,81 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/authentications:
+    post:
+      tags:
+        - Authentication
+      summary: Log in
+      description: Authenticate with email and password to receive an access token and a refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  description: Registered email address
+                  example: email_user@mail.com
+                password:
+                  type: string
+                  format: password
+                  description: Account password
+                  example: Password1!
+      responses:
+        '201':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      accessToken:
+                        type: string
+                        description: JWT used in the Authorization header. Expires after a limited time.
+                        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example-access-token
+                      refreshToken:
+                        type: string
+                        description: Used to request a new access token. Revoked by logging out.
+                        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example-refresh-token
+        '400':
+          description: >-
+            Missing `email` or `password`, or one of them is not a string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Email not registered or password incorrect. The message is the same for both cases on purpose.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        
+    put:
+      tags:
+        - Authentication
+      summary: 
+      description: 
+      requestBody:
+      responses:
+        
+    delete:
+      tags:
+        - Authentication
+      summary: 
+      description: 
+      requestBody:
+      responses:
+        

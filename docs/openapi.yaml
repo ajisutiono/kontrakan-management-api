@@ -172,20 +172,3 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        
-    put:
-      tags:
-        - Authentication
-      summary: 
-      description: 
-      requestBody:
-      responses:
-        
-    delete:
-      tags:
-        - Authentication
-      summary: 
-      description: 
-      requestBody:
-      responses:
-        

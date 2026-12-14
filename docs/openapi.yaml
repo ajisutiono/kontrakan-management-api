@@ -172,3 +172,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    put:
+      tags:
+        - Authentication
+      summary: Refresh accessToken
+      description: >-
+        Generates a new accessToken using a valid refreshToken provided in the request body. Use this endpoint when the current accessToken has expired.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  description: Valid refresh token obtained from the login endpoint
+                  example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example-refresh-token
+      responses:
+        '200':
+          description: Create new accessToken successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      accessToken:
+                        type: string
+                        description: A new access token
+                        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example-access-token
+        '400':
+          description: |-
+            Invalid request. Possible causes:
+            - `refreshToken` is missing
+            - `refreshToken` is not a string
+            - `refreshToken` is not a valid token
+            - `refreshToken` is not found (already logged out)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

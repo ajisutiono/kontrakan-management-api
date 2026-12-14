@@ -220,3 +220,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+        - Authentication
+      summary: Log out
+      description: Revokes and removes the refreshToken provided in the request body from storage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  description: Refresh token obtained from the login endpoint
+                  example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example-refresh-token
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+        '400':
+          description: |-
+            Invalid request. Possible causes:
+            - `refreshToken` is missing
+            - `refreshToken` is not a string
+            - `refreshToken` is not found (never issued, or already logged out)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

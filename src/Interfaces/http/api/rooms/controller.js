@@ -1,5 +1,6 @@
 import asyncHandler from '../../../../Commons/utils/asyncHandler.js'
 import RoomQuery from '../../../../Domains/rooms/entities/RoomQuery.js'
+import RoomId from '../../../../Domains/rooms/entities/RoomId.js'
 
 class RoomsController {
   constructor(container) {
@@ -41,7 +42,7 @@ class RoomsController {
   })
 
   getRoomById = asyncHandler(async (req, res) => {
-    const { id } = req.params
+    const { value: id } = new RoomId(req.params.id)
 
     const getRoomUseCase = this._container.resolve('getRoomUseCase')
 
@@ -55,7 +56,7 @@ class RoomsController {
   })
 
   updateRoomById = asyncHandler(async (req, res) => {
-    const { id: roomId } = req.params
+    const { value: roomId } = new RoomId(req.params.id)
     const { room_number, type, price, facilities, status } = req.body
 
     const payload = {
@@ -84,7 +85,7 @@ class RoomsController {
   })
 
   deleteRoomById = asyncHandler(async (req, res) => {
-    const { id: roomId } = req.params
+    const { value: roomId } = new RoomId(req.params.id)
 
     const deleteRoomUseCase = this._container.resolve('deleteRoomUseCase')
 

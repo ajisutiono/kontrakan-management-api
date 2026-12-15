@@ -1888,6 +1888,31 @@ Edge Case
 
         expect(response.status).toBe(404)
       })
+
+      it('should response 400 when room id is not a valid UUID', async () => {
+        const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+        await UsersTableTestHelper.addUser({
+          name: 'Owner A',
+          email: 'owner@mail.com',
+          password: hashedPassword,
+          role: 'owner',
+        })
+
+        const loginResponse = await request(server)
+          .post('/api/authentications')
+          .send({ email: 'owner@mail.com', password: 'Password1!' })
+
+        const { accessToken } = loginResponse.body.data
+
+        const response = await request(server)
+          .get('/api/rooms/abc')
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(400)
+        expect(response.body.status).toBe('fail')
+        expect(response.body.message).toBe('id kamar harus berupa UUID yang valid')
+      })
     })
   })
 
@@ -2058,6 +2083,16 @@ Edge Case
       expect(response.status).toBe(404)
     })
 
+    it('should response 400 when room id is not a valid UUID', async () => {
+      const response = await request(server)
+        .put('/api/rooms/abc')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ room_number: '02' })
+
+      expect(response.status).toBe(400)
+      expect(response.body.message).toBe('id kamar harus berupa UUID yang valid')
+    })
+
     it('should response 400 when room_number already used by another room of the same owner', async () => {
       await RoomsTableTestHelper.addRoom({
         owner_id: ownerId,
@@ -2199,6 +2234,15 @@ Edge Case
         .set('Authorization', `Bearer ${accessToken}`)
 
       expect(response.status).toBe(404)
+    })
+
+    it('should response 400 when room id is not a valid UUID', async () => {
+      const response = await request(server)
+        .delete('/api/rooms/abc')
+        .set('Authorization', `Bearer ${accessToken}`)
+
+      expect(response.status).toBe(400)
+      expect(response.body.message).toBe('id kamar harus berupa UUID yang valid')
     })
 
     it('should response 200 and delete room successfully', async () => {

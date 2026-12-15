@@ -2,6 +2,10 @@ import { randomUUID } from 'crypto'
 
 import RoomRepository from '../../Domains/rooms/RoomRepository.js'
 import NotFoundError from '../../Commons/exceptions/NotFoundError.js'
+import InvariantError from '../../Commons/exceptions/InvariantError.js'
+
+const translateRoomNumberConflict = (error, message) =>
+  error.constraint === 'unique_owner_room_number' ? new InvariantError(message) : error
 
 class RoomRepositoryPostgres extends RoomRepository {
   /* istanbul ignore next */
@@ -21,8 +25,12 @@ class RoomRepositoryPostgres extends RoomRepository {
       values: [id, owner_id, room_number, type, price, facilities ? JSON.stringify(facilities) : null]
     }
 
-    const result = await this._pool.query(query)
-    return result.rows[0]
+    try {
+      const result = await this._pool.query(query)
+      return result.rows[0]
+    } catch (error) {
+      throw translateRoomNumberConflict(error, 'tidak dapat membuat kamar baru karena nomor kamar sudah digunakan')
+    }
   }
 
   async getRooms({ filters = {}, page = 1, limit = 10 }) {
@@ -154,8 +162,14 @@ class RoomRepositoryPostgres extends RoomRepository {
                    RETURNING id, owner_id, room_number, type, price, facilities, status, updated_at`,
       values,
     }
-    const result = await this._pool.query(query)
+    let result
+    try {
+      result = await this._pool.query(query)
+    } catch (error) {
+      throw translateRoomNumberConflict(error, 'tidak dapat mengupdate kamar karena nomor kamar sudah digunakan')
+    }
     const row = result.rows[0]
+
 
     return {
       ...row,

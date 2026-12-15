@@ -553,4 +553,16 @@ describe('RoomRepositoryPostgres', () => {
       expect(deletedRoom).toBeUndefined()
     })
   })
+
+  it('should rethrow unknown database errors when addRoom fails', async () => {
+    const pool = { query: vi.fn().mockRejectedValue(new Error('db down')) }
+    const roomRepository = new RoomRepositoryPostgres({ pool, idGenerator: () => 'room-123' })
+
+    await expect(roomRepository.addRoom({
+      owner_id: 'owner-123',
+      room_number: '01',
+      type: '30/60',
+      price: 500000,
+    })).rejects.toThrowError('db down')
+  })
 })

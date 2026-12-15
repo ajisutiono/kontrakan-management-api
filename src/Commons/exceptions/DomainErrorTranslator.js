@@ -44,6 +44,12 @@ const DomainErrorTranslator = {
     'REGISTER_BOOKING.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError('tidak dapat membuat booking karena properti yang dibutuhkan tidak ada'),
     'REGISTER_BOOKING.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError('tidak dapat membuat booking karena tipe data tidak sesuai'),
     'REGISTER_BOOKING.INVALID_START_DATE': new InvariantError('tidak dapat membuat booking karena format tanggal tidak valid'),
+
+    // RoomQuery errors
+    'ROOM_QUERY.INVALID_PAGE': new InvariantError('tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'),
+    'ROOM_QUERY.INVALID_LIMIT': new InvariantError('tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'),
+    'ROOM_QUERY.INVALID_OWNER_ID': new InvariantError('tidak dapat mengambil daftar kamar karena ownerId harus berupa UUID yang valid'),
+    'ROOM_QUERY.INVALID_PRICE': new InvariantError('tidak dapat mengambil daftar kamar karena minPrice dan maxPrice harus berupa angka minimal 0'),
   },
 
   translate(error) {

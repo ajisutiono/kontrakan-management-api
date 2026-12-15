@@ -50,6 +50,9 @@ const DomainErrorTranslator = {
     'ROOM_QUERY.INVALID_LIMIT': new InvariantError('tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'),
     'ROOM_QUERY.INVALID_OWNER_ID': new InvariantError('tidak dapat mengambil daftar kamar karena ownerId harus berupa UUID yang valid'),
     'ROOM_QUERY.INVALID_PRICE': new InvariantError('tidak dapat mengambil daftar kamar karena minPrice dan maxPrice harus berupa angka minimal 0'),
+
+    // RoomId errors
+    'ROOM_ID.INVALID_UUID': new InvariantError('id kamar harus berupa UUID yang valid'),
   },
 
   translate(error) {

@@ -259,3 +259,90 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+ 
+  /api/rooms:
+    post:
+      tags:
+        - Rooms
+      summary: Create a room
+      description: Create a new room owned by the logged-in owner.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - room_number
+                - type
+                - price
+              properties:
+                room_number:
+                  type: string
+                  minLength: 1
+                  maxLength: 10
+                  description: Room number or name. Maximum 10 characters.
+                  example: '01'
+                type:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                  description: Room type or size label. Maximum 50 characters.
+                  example: 30/60
+                price:
+                  type: number
+                  description: Room price as a number. Must not be 0.
+                  example: 500000
+                facilities:
+                  type: array
+                  description: Optional list of room facilities.
+                  items:
+                    type: string
+                  example:
+                    - sleeping equipment
+                    - bathroom
+                    - couch
+      responses:
+        '201':
+          description: Room created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      owner_id:
+                        type: string
+                        format: uuid
+                      room_number:
+                        type: string
+                        example: '01'
+        '400':
+          description: >-
+            Invalid payload: missing required property, wrong data type, or room_number / type too long.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Only users with the owner role can create rooms.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

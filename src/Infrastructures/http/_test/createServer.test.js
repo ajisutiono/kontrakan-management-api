@@ -21,6 +21,17 @@ describe('HTTP server', () => {
     expect(response.body.message).toBe('resource tidak ditemukan')
   })
 
+  it('should response 400 when request body is malformed JSON', async () => {
+    const response = await request(server)
+      .post('/api/users')
+      .set('Content-Type', 'application/json')
+      .send('{"name":')
+
+    expect(response.status).toBe(400)
+    expect(response.body.status).toBe('fail')
+    expect(response.body.message).toBe('format JSON pada body tidak valid')
+  })
+
   it('should response 500 when unhandled error occurs', async () => {
     const requestPayload = {
       name: 'Test User',

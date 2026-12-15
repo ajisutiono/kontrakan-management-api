@@ -31,6 +31,14 @@ const createServer = (container) => {
       })
     }
 
+    // malformed JSON body (thrown by express.json)
+    if (error.type === 'entity.parse.failed') {
+      return res.status(400).json({
+        status: 'fail',
+        message: 'format JSON pada body tidak valid',
+      })
+    }
+
     console.error(error)
     return res.status(500).json({
       status: 'error',

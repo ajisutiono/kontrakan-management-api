@@ -180,5 +180,18 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError).toBeInstanceOf(InvariantError)
       expect(translatedError.message).toBe('tidak dapat membuat kamar baru karena type terlalu panjang')
     })
+
+    // RoomQuery errors
+    it.each([
+      ['ROOM_QUERY.INVALID_PAGE', 'tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'],
+      ['ROOM_QUERY.INVALID_LIMIT', 'tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'],
+      ['ROOM_QUERY.INVALID_OWNER_ID', 'tidak dapat mengambil daftar kamar karena ownerId harus berupa UUID yang valid'],
+      ['ROOM_QUERY.INVALID_PRICE', 'tidak dapat mengambil daftar kamar karena minPrice dan maxPrice harus berupa angka minimal 0'],
+    ])('should translate %s correctly', (code, message) => {
+      const translatedError = DomainErrorTranslator.translate(new Error(code))
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe(message)
+    })
   })
 })

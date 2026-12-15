@@ -193,5 +193,14 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError).toBeInstanceOf(InvariantError)
       expect(translatedError.message).toBe(message)
     })
+
+    // RoomId errors
+    it('should translate ROOM_ID.INVALID_UUID', () => {
+      const error = new Error('ROOM_ID.INVALID_UUID')
+      const translatedError = DomainErrorTranslator.translate(error)
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe('id kamar harus berupa UUID yang valid')
+    })
   })
 })

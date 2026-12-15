@@ -25,6 +25,39 @@ describe('Rooms API', () => {
 
   describe('when POST /api/rooms', () => {
 
+    it('should response 400 when room_number already exists for the same owner', async () => {
+      const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+      await UsersTableTestHelper.addUser({
+        name: 'Testing Name',
+        email: 'testing@mail.com',
+        password: hashedPassword,
+        role: 'owner',
+      })
+
+      const loginResponse = await request(server)
+        .post('/api/authentications')
+        .send({ email: 'testing@mail.com', password: 'Password1!' })
+
+      const { accessToken } = loginResponse.body.data
+
+      const requestPayload = { room_number: '01', type: '30/60', price: 6000000 }
+
+      await request(server)
+        .post('/api/rooms')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send(requestPayload)
+
+      const response = await request(server)
+        .post('/api/rooms')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send(requestPayload)
+
+      expect(response.status).toBe(400)
+      expect(response.body.status).toBe('fail')
+      expect(response.body.message).toBe('tidak dapat membuat kamar baru karena nomor kamar sudah digunakan')
+    })
+
     it('should response 201 when create new room successfully without facilities', async () => {
       const hashedPassword = await bcrypt.hash('Password1!', 10)
 
@@ -1047,6 +1080,41 @@ Edge Case
       })
     })
 
+    describe('invalid query', () => {
+      it.each([
+        ['page=0', 'tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'],
+        ['page=abc', 'tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'],
+        ['limit=0', 'tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'],
+        ['limit=101', 'tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'],
+        ['ownerId=abc', 'tidak dapat mengambil daftar kamar karena ownerId harus berupa UUID yang valid'],
+        ['minPrice=-1', 'tidak dapat mengambil daftar kamar karena minPrice dan maxPrice harus berupa angka minimal 0'],
+        ['maxPrice=abc', 'tidak dapat mengambil daftar kamar karena minPrice dan maxPrice harus berupa angka minimal 0'],
+      ])('should response 400 when query is %s', async (query, message) => {
+        const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+        await UsersTableTestHelper.addUser({
+          name: 'Tenant Name',
+          email: 'tenant@mail.com',
+          password: hashedPassword,
+          role: 'tenant',
+        })
+
+        const loginResponse = await request(server)
+          .post('/api/authentications')
+          .send({ email: 'tenant@mail.com', password: 'Password1!' })
+
+        const { accessToken } = loginResponse.body.data
+
+        const response = await request(server)
+          .get(`/api/rooms?${query}`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(400)
+        expect(response.body.status).toBe('fail')
+        expect(response.body.message).toBe(message)
+      })
+    })
+
     // 13.
     it('should response 200 and return empty data when no rooms found', async () => {
       const hashedPassword = await bcrypt.hash('Password1!', 10)
@@ -1589,7 +1657,36 @@ Edge Case
         expect(response.body.meta.pagination.total).toBe(4)
       })
     })
+    describe('invalid query', () => {
+      it.each([
+        ['page=0', 'tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'],
+        ['limit=101', 'tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'],
+        ['minPrice=abc', 'tidak dapat mengambil daftar kamar karena minPrice dan maxPrice harus berupa angka minimal 0'],
+      ])('should response 400 when query is %s', async (query, message) => {
+        const hashedPassword = await bcrypt.hash('Password1!', 10)
 
+        await UsersTableTestHelper.addUser({
+          name: 'Owner Name',
+          email: 'owner@mail.com',
+          password: hashedPassword,
+          role: 'owner',
+        })
+
+        const loginResponse = await request(server)
+          .post('/api/authentications')
+          .send({ email: 'owner@mail.com', password: 'Password1!' })
+
+        const { accessToken } = loginResponse.body.data
+
+        const response = await request(server)
+          .get(`/api/me/rooms?${query}`)
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(400)
+        expect(response.body.status).toBe('fail')
+        expect(response.body.message).toBe(message)
+      })
+    })
 
     // PAGINATION
 
@@ -1959,6 +2056,24 @@ Edge Case
         .send({ room_number: '02' })
 
       expect(response.status).toBe(404)
+    })
+
+    it('should response 400 when room_number already used by another room of the same owner', async () => {
+      await RoomsTableTestHelper.addRoom({
+        owner_id: ownerId,
+        room_number: '02',
+        type: '36/60',
+        price: 250000,
+        status: 'available',
+      })
+
+      const response = await request(server)
+        .put(`/api/rooms/${roomId}`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ room_number: '02' })
+
+      expect(response.status).toBe(400)
+      expect(response.body.message).toBe('tidak dapat mengupdate kamar karena nomor kamar sudah digunakan')
     })
 
     it('should response 200 when success update payload', async () => {

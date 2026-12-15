@@ -1,4 +1,5 @@
 import asyncHandler from '../../../../../Commons/utils/asyncHandler.js'
+import RoomQuery from '../../../../../Domains/rooms/entities/RoomQuery.js'
 
 class MyRoomsController {
   constructor(container) {
@@ -6,21 +7,11 @@ class MyRoomsController {
   }
 
   getMyRooms = asyncHandler(async (req, res) => {
-    const { page, limit, status, minPrice, maxPrice } = req.query
+    const { status, ...query } = req.query
 
-    const finalPage = Number.isNaN(Number(page)) ? 1 : Number(page)
-    const finalLimit = Number.isNaN(Number(limit)) ? 10 : Number(limit)
+    const { page, limit, filters } = RoomQuery.fromQueryString({ ...query, ownerId: undefined })
 
-    const filters = {}
     if (status) filters.status = status
-
-    if (minPrice !== undefined && minPrice !== '') {
-      filters.minPrice = Number(minPrice)
-    }
-    if (maxPrice !== undefined && maxPrice !== '') {
-      filters.maxPrice = Number(maxPrice)
-    }
-   
 
     const getMyRoomUseCase = this._container.resolve('getMyRoomUseCase')
 
@@ -28,8 +19,8 @@ class MyRoomsController {
       ownerId: req.user.id,
       userRole: req.user.role,
       filters,
-      page: finalPage,
-      limit: finalLimit,
+      page,
+      limit,
     })
 
     res.json({

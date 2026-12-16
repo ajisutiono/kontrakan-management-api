@@ -6,11 +6,8 @@ import AddBookingUseCase from '../AddBookingUseCase'
 import NotFoundError from '../../../Commons/exceptions/NotFoundError'
 
 describe('AddBookingUseCase', () => {
-// 1. should throw AuthorizationError when role is not tenant
-// 2. should throw error when payload is invalid (entity validation)
-// 3. should throw NotFoundError when room not found
-// 4. should throw InvariantError when room is not available
-// 5. should orchestrate add booking action correctly
+  const roomId = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b'
+
   it('should throw AuthorizationError when role is not tenant', async() => {
     const mockRoomRepository = new RoomRepository()
     mockRoomRepository.getRoomById = vi.fn().mockResolvedValue({ room_id: 'room-123' })
@@ -94,7 +91,7 @@ describe('AddBookingUseCase', () => {
 
     await expect(addBookingUseCase.execute({
       role: 'tenant',
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: 'tenant-123',
       start_date: '2026-10-01',
     })).rejects.toThrow(NotFoundError)
@@ -112,7 +109,7 @@ describe('AddBookingUseCase', () => {
 
     await expect(addBookingUseCase.execute({
       role: 'tenant',
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: 'tenant-123',
       start_date: '2026-10-01',
     })).rejects.toThrow('Ruangan ini tidak tersedia')
@@ -125,7 +122,7 @@ describe('AddBookingUseCase', () => {
     const mockBookingRepository = new BookingRepository()
     mockBookingRepository.addBooking = vi.fn().mockResolvedValue({
       id: 'booking-123',
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: 'tenant-123',
       start_date: '2026-10-01',
     })
@@ -137,14 +134,14 @@ describe('AddBookingUseCase', () => {
 
     await addBookingUseCase.execute({
       role: 'tenant',
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: 'tenant-123',
       start_date: '2026-10-01',
     })
 
     expect(mockBookingRepository.addBooking).toHaveBeenCalledWith(
       expect.objectContaining({
-        room_id: 'room-123',
+        room_id: roomId,
         tenant_id: 'tenant-123',
         start_date: '2026-10-01',
       })

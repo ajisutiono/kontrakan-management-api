@@ -45,6 +45,9 @@ const DomainErrorTranslator = {
     'REGISTER_BOOKING.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError('tidak dapat membuat booking karena tipe data tidak sesuai'),
     'REGISTER_BOOKING.INVALID_START_DATE': new InvariantError('tidak dapat membuat booking karena format tanggal tidak valid'),
 
+    // BookingId errors
+    'BOOKING_ID.INVALID_UUID': new InvariantError('id booking harus berupa UUID yang valid'),
+    
     // RoomQuery errors
     'ROOM_QUERY.INVALID_PAGE': new InvariantError('tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'),
     'ROOM_QUERY.INVALID_LIMIT': new InvariantError('tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'),

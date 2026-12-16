@@ -1,3 +1,5 @@
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 class RegisterBooking {
   constructor(payload) {
     this._validatePayload(payload)
@@ -19,6 +21,10 @@ class RegisterBooking {
 
     if (typeof start_date !== 'string' || isNaN(Date.parse(start_date))) {
       throw new Error('REGISTER_BOOKING.INVALID_START_DATE')
+    }
+
+    if (!UUID_REGEX.test(room_id)) {
+      throw new Error('REGISTER_BOOKING.INVALID_ROOM_ID')
     }
   }
 }

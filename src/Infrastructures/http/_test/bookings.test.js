@@ -155,6 +155,21 @@ describe('Bookings API', () => {
 
         expect(response.status).toBe(400)
       })
+
+
+      it('should response 400 when room_id is not a valid UUID', async () => {
+        const response = await request(server)
+          .post('/api/bookings')
+          .set('Authorization', `Bearer ${tenantAccessToken}`)
+          .send({
+            room_id: 'abc',
+            start_date: '2026-10-01',
+          })
+
+        expect(response.status).toBe(400)
+        expect(response.body.status).toBe('fail')
+        expect(response.body.message).toBe('tidak dapat membuat booking karena id kamar harus berupa UUID yang valid')
+      })
     })
 
     // NOT FOUND

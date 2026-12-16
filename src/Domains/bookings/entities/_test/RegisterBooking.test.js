@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import RegisterBooking from '../RegisterBooking'
+import RegisterBooking from '../RegisterBooking.js'
 
 describe('RegisterBooking entity', () => {
+  const roomId = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b'
+
   it('should throw error when room_id is missing', () => {
     const payload = {
       // missing room_id
@@ -15,7 +17,7 @@ describe('RegisterBooking entity', () => {
 
   it('should throw error when tenant_id is missing', () => {
     const payload = {
-      room_id: 'room-123',
+      room_id: roomId,
       // missing tenant_id
       start_date: '2026-10-01'
     }
@@ -25,7 +27,7 @@ describe('RegisterBooking entity', () => {
 
   it('should throw error when start_date is missing', () => {
     const payload = {
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: 'tenant-123',
       // missing start_date
     }
@@ -45,7 +47,7 @@ describe('RegisterBooking entity', () => {
 
   it('should throw error when tenant_id is not a string', () => {
     const payload = {
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: true,
       start_date: '2026-10-01'
     }
@@ -55,7 +57,7 @@ describe('RegisterBooking entity', () => {
 
   it('should throw error when start_date is not a valid date format', () => {
     const payload = {
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: 'tenant-123',
       start_date: 'not-a-date'
     }
@@ -63,9 +65,19 @@ describe('RegisterBooking entity', () => {
     expect(() => new RegisterBooking(payload)).toThrowError('REGISTER_BOOKING.INVALID_START_DATE')
   })
 
+  it('should throw error when room_id is not a valid UUID', () => {
+    const payload = {
+      room_id: 'abc',
+      tenant_id: 'tenant-123',
+      start_date: '2026-10-01'
+    }
+
+    expect(() => new RegisterBooking(payload)).toThrowError('REGISTER_BOOKING.INVALID_ROOM_ID')
+  })
+
   it('should create RegisterBooking entity correctly when payload is valid', () => {
     const payload = {
-      room_id: 'room-123',
+      room_id: roomId,
       tenant_id: 'tenant-123',
       start_date: '2026-10-01'
     }

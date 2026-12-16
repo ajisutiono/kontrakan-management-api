@@ -1,4 +1,5 @@
 import asyncHandler from '../../../../Commons/utils/asyncHandler.js'
+import BookingId from '../../../../Domains/bookings/entities/BookingId.js'
 
 class BookingsController {
   constructor(container) {
@@ -21,7 +22,7 @@ class BookingsController {
 
   cancelBooking = asyncHandler(async (req, res) => {
     const cancelledBookingUseCase = this._container.resolve('cancelBookingUseCase')
-    const {id: bookingId} = req.params
+    const { value: bookingId } = new BookingId(req.params.id)
     const userId = req.user.id
     const role = req.user.role
 

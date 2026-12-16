@@ -211,5 +211,14 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError).toBeInstanceOf(InvariantError)
       expect(translatedError.message).toBe('id booking harus berupa UUID yang valid')
     })
+
+    // RegisterBooking errors
+    it('should translate REGISTER_BOOKING.INVALID_ROOM_ID', () => {
+      const error = new Error('REGISTER_BOOKING.INVALID_ROOM_ID')
+      const translatedError = DomainErrorTranslator.translate(error)
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe('tidak dapat membuat booking karena id kamar harus berupa UUID yang valid')
+    })
   })
 })

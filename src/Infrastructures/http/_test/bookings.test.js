@@ -593,6 +593,19 @@ describe('Bookings API', () => {
 
         expect(response.status).toBe(404)
       })
+
+
+      it('should response 400 when booking id is not a valid UUID', async () => {
+        const accessToken = await login('tenant@mail.com')
+
+        const response = await request(server)
+          .patch('/api/bookings/abc/cancel')
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(400)
+        expect(response.body.status).toBe('fail')
+        expect(response.body.message).toBe('id booking harus berupa UUID yang valid')
+      })
     })
 
     // BUSINESS RULE

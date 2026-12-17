@@ -193,6 +193,57 @@ describe('Rooms API', () => {
       expect(response.status).toBe(400)
     })
 
+
+    it('should response 400 when price is negative', async () => {
+      const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+      await UsersTableTestHelper.addUser({
+        name: 'Testing Name',
+        email: 'testing@mail.com',
+        password: hashedPassword,
+        role: 'owner',
+      })
+
+      const loginResponse = await request(server)
+        .post('/api/authentications')
+        .send({ email: 'testing@mail.com', password: 'Password1!' })
+
+      const { accessToken } = loginResponse.body.data
+
+      const response = await request(server)
+        .post('/api/rooms')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ room_number: '01', type: '30/60', price: -5000 })
+
+      expect(response.status).toBe(400)
+      expect(response.body.status).toBe('fail')
+      expect(response.body.message).toBe('tidak dapat membuat kamar baru karena harga harus berupa angka minimal 0')
+    })
+
+    it('should response 201 when price is 0', async () => {
+      const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+      await UsersTableTestHelper.addUser({
+        name: 'Testing Name',
+        email: 'testing@mail.com',
+        password: hashedPassword,
+        role: 'owner',
+      })
+
+      const loginResponse = await request(server)
+        .post('/api/authentications')
+        .send({ email: 'testing@mail.com', password: 'Password1!' })
+
+      const { accessToken } = loginResponse.body.data
+
+      const response = await request(server)
+        .post('/api/rooms')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ room_number: '01', type: '30/60', price: 0 })
+
+      expect(response.status).toBe(201)
+      expect(response.body.data).toHaveProperty('room_number', '01')
+    })
   })
 
   describe('when GET /api/rooms', () => {

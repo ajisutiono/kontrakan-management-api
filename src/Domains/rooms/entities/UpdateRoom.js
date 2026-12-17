@@ -12,7 +12,7 @@ class UpdateRoom {
 
   _validatePayload({ room_number, type, price, facilities, status }) {
 
-    if (!room_number && !type && !price && !facilities && !status) {
+    if (!room_number && !type && price === undefined && !facilities && !status) {
       throw new Error('UPDATE_ROOM.NEED_AT_LEAST_ONE_PROPERTY')
     }
 
@@ -41,6 +41,10 @@ class UpdateRoom {
 
     if (type !== undefined && type.length > 50) {
       throw new Error('UPDATE_ROOM.TYPE_TOO_LONG')
+    }
+
+    if (price !== undefined && (!Number.isFinite(price) || price < 0)) {
+      throw new Error('UPDATE_ROOM.INVALID_PRICE')
     }
   }
 }

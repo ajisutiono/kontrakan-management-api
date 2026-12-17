@@ -40,6 +40,7 @@ const DomainErrorTranslator = {
     'UPDATE_ROOM.INVALID_STATUS': new InvariantError('tidak dapat mengupdate kamar karena status tidak valid'),
     'UPDATE_ROOM.ROOM_NUMBER_TOO_LONG': new InvariantError('tidak dapat mengupdate kamar karena nomor kamar terlalu panjang'),
     'UPDATE_ROOM.TYPE_TOO_LONG': new InvariantError('tidak dapat mengupdate kamar karena type terlalu panjang'),
+    'UPDATE_ROOM.INVALID_PRICE': new InvariantError('tidak dapat mengupdate kamar karena harga harus berupa angka minimal 0'),
 
     // RegisterBooking errors
     'REGISTER_BOOKING.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError('tidak dapat membuat booking karena properti yang dibutuhkan tidak ada'),

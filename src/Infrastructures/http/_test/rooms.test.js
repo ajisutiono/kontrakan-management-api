@@ -2123,6 +2123,36 @@ Edge Case
       expect(response.body.message).toBe('tidak dapat mengupdate kamar karena type terlalu panjang')
     })
 
+    it('should response 400 when price is negative', async () => {
+      const response = await request(server)
+        .put(`/api/rooms/${roomId}`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ price: -5000 })
+
+      expect(response.status).toBe(400)
+      expect(response.body.message).toBe('tidak dapat mengupdate kamar karena harga harus berupa angka minimal 0')
+    })
+
+    it('should response 400 when price is null', async () => {
+      const response = await request(server)
+        .put(`/api/rooms/${roomId}`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ price: null })
+
+      expect(response.status).toBe(400)
+      expect(response.body.message).toBe('tidak dapat mengupdate kamar karena tipe data tidak sesuai')
+    })
+
+    it('should response 200 when price is updated to 0', async () => {
+      const response = await request(server)
+        .put(`/api/rooms/${roomId}`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ price: 0 })
+
+      expect(response.status).toBe(200)
+      expect(response.body.data.price).toBe(0)
+    })
+
     it('should response 404 when no room', async () => {
       const fakeRoomId = randomUUID()
 

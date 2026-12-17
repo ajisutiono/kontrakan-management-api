@@ -181,6 +181,13 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError.message).toBe('tidak dapat membuat kamar baru karena type terlalu panjang')
     })
 
+    it('should translate REGISTER_ROOM.INVALID_PRICE', () => {
+      const error = new Error('REGISTER_ROOM.INVALID_PRICE')
+      const translatedError = DomainErrorTranslator.translate(error)
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe('tidak dapat membuat kamar baru karena harga harus berupa angka minimal 0')
+    })
+
     // RoomQuery errors
     it.each([
       ['ROOM_QUERY.INVALID_PAGE', 'tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'],

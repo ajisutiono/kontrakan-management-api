@@ -188,6 +188,21 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError.message).toBe('tidak dapat membuat kamar baru karena harga harus berupa angka minimal 0')
     })
 
+    // UpdateRoom errors
+    it.each([
+      ['UPDATE_ROOM.NEED_AT_LEAST_ONE_PROPERTY', 'tidak dapat mengupdate kamar karena tidak ada properti yang dikirim'],
+      ['UPDATE_ROOM.NOT_MEET_DATA_TYPE_SPECIFICATION', 'tidak dapat mengupdate kamar karena tipe data tidak sesuai'],
+      ['UPDATE_ROOM.INVALID_STATUS', 'tidak dapat mengupdate kamar karena status tidak valid'],
+      ['UPDATE_ROOM.ROOM_NUMBER_TOO_LONG', 'tidak dapat mengupdate kamar karena nomor kamar terlalu panjang'],
+      ['UPDATE_ROOM.TYPE_TOO_LONG', 'tidak dapat mengupdate kamar karena type terlalu panjang'],
+      ['UPDATE_ROOM.INVALID_PRICE', 'tidak dapat mengupdate kamar karena harga harus berupa angka minimal 0'],
+    ])('should translate %s correctly', (code, message) => {
+      const translatedError = DomainErrorTranslator.translate(new Error(code))
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe(message)
+    })
+
     // RoomQuery errors
     it.each([
       ['ROOM_QUERY.INVALID_PAGE', 'tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'],

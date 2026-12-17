@@ -32,6 +32,7 @@ const DomainErrorTranslator = {
     'REGISTER_ROOM.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError('tidak dapat membuat kamar baru karena tipe data tidak sesuai'),
     'REGISTER_ROOM.ROOM_NUMBER_TOO_LONG': new InvariantError('tidak dapat membuat kamar baru karena nomor kamar terlalu panjang'),
     'REGISTER_ROOM.TYPE_TOO_LONG': new InvariantError('tidak dapat membuat kamar baru karena type terlalu panjang'),
+    'REGISTER_ROOM.INVALID_PRICE': new InvariantError('tidak dapat membuat kamar baru karena harga harus berupa angka minimal 0'),
 
     // UpdateRoom errors
     'UPDATE_ROOM.NEED_AT_LEAST_ONE_PROPERTY': new InvariantError('tidak dapat mengupdate kamar karena tidak ada properti yang dikirim'),

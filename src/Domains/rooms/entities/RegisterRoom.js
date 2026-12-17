@@ -11,7 +11,7 @@ class RegisterRoom {
   }
 
   _validatePayload({ owner_id, room_number, type, price, facilities }) {
-    if(!room_number || !type || !price) {
+    if(!room_number || !type || price === undefined) {
       throw new Error('REGISTER_ROOM.NOT_CONTAIN_NEEDED_PROPERTY')
     }
 
@@ -30,6 +30,10 @@ class RegisterRoom {
 
     if(type.length > 50) {
       throw new Error('REGISTER_ROOM.TYPE_TOO_LONG')
+    }
+
+    if(!Number.isFinite(price) || price < 0) {
+      throw new Error('REGISTER_ROOM.INVALID_PRICE')
     }
   }
 }

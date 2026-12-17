@@ -62,7 +62,7 @@ class RoomsController {
     const payload = {
       room_number,
       type,
-      price: price !== undefined ? Number(price) : undefined,
+      price,
       facilities,
       status
     }

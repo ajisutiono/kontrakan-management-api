@@ -60,6 +60,41 @@ describe('RegisterRoom entity', () => {
     expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.TYPE_TOO_LONG')
   })
 
+  it('should throw error when price is negative', () => {
+    const payload = {
+      owner_id: '100',
+      room_number: '01',
+      type: '4 x 5 meter',
+      price: -5000,
+    }
+
+    expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.INVALID_PRICE')
+  })
+
+  it('should throw error when price is not a finite number', () => {
+    const payload = {
+      owner_id: '100',
+      room_number: '01',
+      type: '4 x 5 meter',
+      price: Infinity,
+    }
+
+    expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.INVALID_PRICE')
+  })
+
+  it('should create correctly when price is 0', () => {
+    const payload = {
+      owner_id: '100',
+      room_number: '01',
+      type: '4 x 5 meter',
+      price: 0,
+    }
+
+    const registerRoom = new RegisterRoom(payload)
+
+    expect(registerRoom.price).toBe(0)
+  })
+
   it('should create correctly with valid payload with facilities', () => {
     const payload = {
       owner_id: '100',

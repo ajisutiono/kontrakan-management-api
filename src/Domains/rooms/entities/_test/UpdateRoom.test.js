@@ -44,6 +44,22 @@ describe('UpdateRoom Entity', () => {
       .toThrowError('UPDATE_ROOM.TYPE_TOO_LONG')
   })
 
+  it('should throw error when price is negative', () => {
+    expect(() => new UpdateRoom({ price: -5000 }))
+      .toThrowError('UPDATE_ROOM.INVALID_PRICE')
+  })
+
+  it('should throw error when price is not a finite number', () => {
+    expect(() => new UpdateRoom({ price: Infinity }))
+      .toThrowError('UPDATE_ROOM.INVALID_PRICE')
+  })
+
+  it('should create UpdateRoom entity correctly when price is 0', () => {
+    const updateRoom = new UpdateRoom({ price: 0 })
+
+    expect(updateRoom.price).toBe(0)
+  })
+
   it('should create UpdateRoom entity correctly when payload is valid', () => {
     const payload = {
       room_number: '01',

@@ -90,6 +90,24 @@ describe('when POST /api/users', () => {
     expect(response.body.message).toBe('tidak dapat membuat user baru karena format email tidak valid')
   })
 
+
+  it('should response 400 when payload email has no domain', async() => {
+    const requestPayload = {
+      name: 'Test User',
+      email: 'a@',
+      password: 'Password1!',
+      role: 'owner',
+    }
+
+    const response = await request(server)
+      .post('/api/users')
+      .send(requestPayload)
+
+    expect(response.status).toBe(400)
+    expect(response.body.status).toBe('fail')
+    expect(response.body.message).toBe('tidak dapat membuat user baru karena format email tidak valid')
+  })
+
   it('should response 400 when payload not contain needed property', async() => {
     const requestPayload = {
       email: 'testing@mail.com',

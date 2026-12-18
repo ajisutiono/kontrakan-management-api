@@ -1,3 +1,5 @@
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 class RegisterUser {
   constructor(payload) {
     this._validatePayload(payload)
@@ -35,7 +37,7 @@ class RegisterUser {
       throw new Error('REGISTER_USER.PASSWORD_BELOW_MINIMUM_LENGTH')
     }
 
-    if (!email.includes('@')) {
+    if (!EMAIL_REGEX.test(email)) {
       throw new Error('REGISTER_USER.INVALID_EMAIL')
     }
 

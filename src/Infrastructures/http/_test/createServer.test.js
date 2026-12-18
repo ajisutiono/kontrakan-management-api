@@ -21,6 +21,13 @@ describe('HTTP server', () => {
     expect(response.body.message).toBe('resource tidak ditemukan')
   })
 
+  it('should not expose X-Powered-By header', async () => {
+    const response = await request(server)
+      .get('/api/endpoint-tidak-ada')
+
+    expect(response.headers['x-powered-by']).toBeUndefined()
+  })
+
   it('should response 400 when request body is malformed JSON', async () => {
     const response = await request(server)
       .post('/api/users')

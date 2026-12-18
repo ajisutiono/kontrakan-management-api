@@ -8,6 +8,8 @@ import DomainErrorTranslator from '../../Commons/exceptions/DomainErrorTranslato
 const createServer = (container) => {
   const app = express()
 
+  app.disable('x-powered-by')
+
   app.use(express.json())
   app.use('/api', createRouter(container))
   

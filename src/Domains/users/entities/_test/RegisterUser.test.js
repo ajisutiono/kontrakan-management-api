@@ -75,6 +75,23 @@ describe('RegisterUser entity', () => {
     )
   })
 
+  it.each([
+    ['a@'],
+    ['@example.com'],
+    ['jane@example'],
+    ['jane doe@example.com'],
+  ])('rejects malformed email %s', (email) => {
+    const payload = {
+      name: 'Jane',
+      email,
+      password: 'securePass1',
+      role: 'tenant',
+    }
+    expect(() => new RegisterUser(payload)).toThrowError(
+      'REGISTER_USER.INVALID_EMAIL',
+    )
+  })
+
   it('rejects invalid role value', () => {
     const payloadBadRole = {
       name: 'Jane',

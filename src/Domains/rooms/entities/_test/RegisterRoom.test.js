@@ -82,6 +82,54 @@ describe('RegisterRoom entity', () => {
     expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.INVALID_PRICE')
   })
 
+  it('should throw error when facilities contain a non-string item', () => {
+    const payload = {
+      owner_id: '100',
+      room_number: '01',
+      type: '4 x 5 meter',
+      price: 500000,
+      facilities: ['AC', 123],
+    }
+
+    expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.INVALID_FACILITIES')
+  })
+
+  it('should throw error when facilities contain an empty string', () => {
+    const payload = {
+      owner_id: '100',
+      room_number: '01',
+      type: '4 x 5 meter',
+      price: 500000,
+      facilities: ['AC', '   '],
+    }
+
+    expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.INVALID_FACILITIES')
+  })
+
+  it('should throw error when a facility is more than 50 characters', () => {
+    const payload = {
+      owner_id: '100',
+      room_number: '01',
+      type: '4 x 5 meter',
+      price: 500000,
+      facilities: ['a'.repeat(51)],
+    }
+
+    expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.INVALID_FACILITIES')
+  })
+
+  it('should throw error when facilities have more than 20 items', () => {
+    const payload = {
+      owner_id: '100',
+      room_number: '01',
+      type: '4 x 5 meter',
+      price: 500000,
+      facilities: Array.from({ length: 21 }, (_, i) => `item ${i}`),
+    }
+
+    expect(() => new RegisterRoom(payload)).toThrowError('REGISTER_ROOM.INVALID_FACILITIES')
+  })
+
   it('should create correctly when price is 0', () => {
     const payload = {
       owner_id: '100',

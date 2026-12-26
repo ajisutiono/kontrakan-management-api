@@ -16,7 +16,7 @@ const DomainErrorTranslator = {
     'REGEX_PASSWORD_VALIDATOR.MISSING_UPPERCASE': new InvariantError('tidak dapat membuat user baru karena password harus mengandung huruf besar'),
     'REGEX_PASSWORD_VALIDATOR.MISSING_NUMBER': new InvariantError('tidak dapat membuat user baru karena password harus mengandung angka'),
     'REGEX_PASSWORD_VALIDATOR.MISSING_SYMBOL': new InvariantError('tidak dapat membuat user baru karena password harus mengandung simbol'),
-   
+
     // LoginUser errors
     'LOGIN_USER.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError('harus memasukkan email dan password'),
     'LOGIN_USER.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError('email dan password harus string'),
@@ -33,6 +33,7 @@ const DomainErrorTranslator = {
     'REGISTER_ROOM.ROOM_NUMBER_TOO_LONG': new InvariantError('tidak dapat membuat kamar baru karena nomor kamar terlalu panjang'),
     'REGISTER_ROOM.TYPE_TOO_LONG': new InvariantError('tidak dapat membuat kamar baru karena type terlalu panjang'),
     'REGISTER_ROOM.INVALID_PRICE': new InvariantError('tidak dapat membuat kamar baru karena harga harus berupa angka minimal 0'),
+    'REGISTER_ROOM.INVALID_FACILITIES': new InvariantError('tidak dapat membuat kamar baru karena fasilitas harus berupa daftar teks tidak kosong, maksimal 20 item dan 50 karakter per item'),
 
     // UpdateRoom errors
     'UPDATE_ROOM.NEED_AT_LEAST_ONE_PROPERTY': new InvariantError('tidak dapat mengupdate kamar karena tidak ada properti yang dikirim'),
@@ -41,13 +42,14 @@ const DomainErrorTranslator = {
     'UPDATE_ROOM.ROOM_NUMBER_TOO_LONG': new InvariantError('tidak dapat mengupdate kamar karena nomor kamar terlalu panjang'),
     'UPDATE_ROOM.TYPE_TOO_LONG': new InvariantError('tidak dapat mengupdate kamar karena type terlalu panjang'),
     'UPDATE_ROOM.INVALID_PRICE': new InvariantError('tidak dapat mengupdate kamar karena harga harus berupa angka minimal 0'),
+    'UPDATE_ROOM.INVALID_FACILITIES': new InvariantError('tidak dapat mengupdate kamar karena fasilitas harus berupa daftar teks tidak kosong, maksimal 20 item dan 50 karakter per item'),
 
     // RegisterBooking errors
     'REGISTER_BOOKING.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError('tidak dapat membuat booking karena properti yang dibutuhkan tidak ada'),
     'REGISTER_BOOKING.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError('tidak dapat membuat booking karena tipe data tidak sesuai'),
     'REGISTER_BOOKING.INVALID_START_DATE': new InvariantError('tidak dapat membuat booking karena format tanggal tidak valid'),
     'REGISTER_BOOKING.INVALID_ROOM_ID': new InvariantError('tidak dapat membuat booking karena id kamar harus berupa UUID yang valid'),
-    
+
     // BookingId errors
     'BOOKING_ID.INVALID_UUID': new InvariantError('id booking harus berupa UUID yang valid'),
 

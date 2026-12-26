@@ -10,9 +10,12 @@ const createServer = (container) => {
 
   app.disable('x-powered-by')
 
+  // Railway sits behind one proxy;
+  app.set('trust proxy', 1)
+
   app.use(express.json())
   app.use('/api', createRouter(container))
-  
+
   // if there is a route that is not registered
   app.use((req, res) => {
     res.status(404).json({

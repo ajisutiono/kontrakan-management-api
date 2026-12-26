@@ -75,8 +75,7 @@ class RoomRepositoryPostgres extends RoomRepository {
               r.facilities,
               r.status,
               u.id AS owner_id,
-              u.name AS owner_name,
-              u.email AS owner_email
+              u.name AS owner_name
            FROM rooms r
            JOIN users u ON r.owner_id = u.id
            ${whereClause}

@@ -444,6 +444,45 @@ Edge Case
         expect(response.body.meta.pagination.total).toBe(2)
       })
 
+      it('should not expose owner email in the room list', async () => {
+        const ownerId = randomUUID()
+
+        await UsersTableTestHelper.addUser({ id: ownerId, name: 'Owner Name', email: 'owner@mail.com', role: 'owner' })
+
+        await RoomsTableTestHelper.addRoom({
+          owner_id: ownerId,
+          room_number: '01',
+          type: '30/60',
+          price: 300000,
+          status: 'available'
+        })
+
+        const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+        await UsersTableTestHelper.addUser({
+          name: 'Tenant Name',
+          email: 'tenant@mail.com',
+          password: hashedPassword,
+          role: 'tenant',
+        })
+
+        const loginResponse = await request(server)
+          .post('/api/authentications')
+          .send({ email: 'tenant@mail.com', password: 'Password1!' })
+
+        const { accessToken } = loginResponse.body.data
+
+        const response = await request(server)
+          .get('/api/rooms')
+          .set('Authorization', `Bearer ${accessToken}`)
+
+        expect(response.status).toBe(200)
+        expect(response.body.data).toHaveLength(1)
+        expect(response.body.data[0]).not.toHaveProperty('owner_email')
+        expect(response.body.data[0]).toHaveProperty('owner_name', 'Owner Name')
+        expect(JSON.stringify(response.body)).not.toContain('owner@mail.com')
+      })
+
       // 5. 
       it('should response 200 and return available rooms from multiple owners', async () => {
         const hashedPassword = await bcrypt.hash('Password1!', 10)

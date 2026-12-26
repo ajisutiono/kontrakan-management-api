@@ -70,6 +70,26 @@ describe('Authentications API', () => {
       expect(response.body.status).toBe('fail')
       expect(response.body.message).toBe('email atau password salah')
     })
+
+
+    it('should response 401 with the same message when password is wrong', async() => {
+      const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+      await UsersTableTestHelper.addUser({
+        name: 'Testing Name',
+        email: 'testing@mail.com',
+        password: hashedPassword,
+        role: 'owner'
+      })
+
+      const response = await request(server)
+        .post('/api/authentications')
+        .send({ email: 'testing@mail.com', password: 'WrongPassword1!' })
+
+      expect(response.status).toBe(401)
+      expect(response.body.status).toBe('fail')
+      expect(response.body.message).toBe('email atau password salah')
+    })
   })
 
   describe('when PUT /api/authentications', () => {

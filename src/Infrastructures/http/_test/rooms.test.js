@@ -244,6 +244,33 @@ describe('Rooms API', () => {
       expect(response.status).toBe(201)
       expect(response.body.data).toHaveProperty('room_number', '01')
     })
+
+
+    it('should response 400 when facilities contain invalid items', async () => {
+      const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+      await UsersTableTestHelper.addUser({
+        name: 'Testing Name',
+        email: 'testing@mail.com',
+        password: hashedPassword,
+        role: 'owner',
+      })
+
+      const loginResponse = await request(server)
+        .post('/api/authentications')
+        .send({ email: 'testing@mail.com', password: 'Password1!' })
+
+      const { accessToken } = loginResponse.body.data
+
+      const response = await request(server)
+        .post('/api/rooms')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ room_number: '01', type: '30/60', price: 500000, facilities: [123] })
+
+      expect(response.status).toBe(400)
+      expect(response.body.status).toBe('fail')
+      expect(response.body.message).toBe('tidak dapat membuat kamar baru karena fasilitas harus berupa daftar teks tidak kosong, maksimal 20 item dan 50 karakter per item')
+    })
   })
 
   describe('when GET /api/rooms', () => {
@@ -2151,6 +2178,16 @@ Edge Case
 
       expect(response.status).toBe(200)
       expect(response.body.data.price).toBe(0)
+    })
+
+    it('should response 400 when facilities contain invalid items', async () => {
+      const response = await request(server)
+        .put(`/api/rooms/${roomId}`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ facilities: [123] })
+
+      expect(response.status).toBe(400)
+      expect(response.body.message).toBe('tidak dapat mengupdate kamar karena fasilitas harus berupa daftar teks tidak kosong, maksimal 20 item dan 50 karakter per item')
     })
 
     it('should response 404 when no room', async () => {

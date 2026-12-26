@@ -60,6 +60,32 @@ describe('UpdateRoom Entity', () => {
     expect(updateRoom.price).toBe(0)
   })
 
+  it('should throw error when facilities contain a non-string item', () => {
+    expect(() => new UpdateRoom({ facilities: ['AC', 123] }))
+      .toThrowError('UPDATE_ROOM.INVALID_FACILITIES')
+  })
+
+  it('should throw error when facilities contain an empty string', () => {
+    expect(() => new UpdateRoom({ facilities: ['AC', '   '] }))
+      .toThrowError('UPDATE_ROOM.INVALID_FACILITIES')
+  })
+
+  it('should throw error when a facility is more than 50 characters', () => {
+    expect(() => new UpdateRoom({ facilities: ['a'.repeat(51)] }))
+      .toThrowError('UPDATE_ROOM.INVALID_FACILITIES')
+  })
+
+  it('should throw error when facilities have more than 20 items', () => {
+    expect(() => new UpdateRoom({ facilities: Array.from({ length: 21 }, (_, i) => `item ${i}`) }))
+      .toThrowError('UPDATE_ROOM.INVALID_FACILITIES')
+  })
+
+  it('should create UpdateRoom entity correctly when facilities are valid', () => {
+    const updateRoom = new UpdateRoom({ facilities: ['AC', 'bathroom'] })
+
+    expect(updateRoom.facilities).toEqual(['AC', 'bathroom'])
+  })
+
   it('should create UpdateRoom entity correctly when payload is valid', () => {
     const payload = {
       room_number: '01',

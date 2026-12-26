@@ -188,6 +188,13 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError.message).toBe('tidak dapat membuat kamar baru karena harga harus berupa angka minimal 0')
     })
 
+    it('should translate REGISTER_ROOM.INVALID_FACILITIES', () => {
+      const error = new Error('REGISTER_ROOM.INVALID_FACILITIES')
+      const translatedError = DomainErrorTranslator.translate(error)
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe('tidak dapat membuat kamar baru karena fasilitas harus berupa daftar teks tidak kosong, maksimal 20 item dan 50 karakter per item')
+    })
+
     // UpdateRoom errors
     it.each([
       ['UPDATE_ROOM.NEED_AT_LEAST_ONE_PROPERTY', 'tidak dapat mengupdate kamar karena tidak ada properti yang dikirim'],
@@ -196,6 +203,7 @@ describe('DomainErrorTranslator', () => {
       ['UPDATE_ROOM.ROOM_NUMBER_TOO_LONG', 'tidak dapat mengupdate kamar karena nomor kamar terlalu panjang'],
       ['UPDATE_ROOM.TYPE_TOO_LONG', 'tidak dapat mengupdate kamar karena type terlalu panjang'],
       ['UPDATE_ROOM.INVALID_PRICE', 'tidak dapat mengupdate kamar karena harga harus berupa angka minimal 0'],
+      ['UPDATE_ROOM.INVALID_FACILITIES', 'tidak dapat mengupdate kamar karena fasilitas harus berupa daftar teks tidak kosong, maksimal 20 item dan 50 karakter per item'],
     ])('should translate %s correctly', (code, message) => {
       const translatedError = DomainErrorTranslator.translate(new Error(code))
 

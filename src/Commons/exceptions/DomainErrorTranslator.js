@@ -1,4 +1,5 @@
 import InvariantError from './InvariantError.js'
+import AuthenticationError from './AuthenticationError.js'
 
 const DomainErrorTranslator = {
   _errorMap: {
@@ -20,6 +21,7 @@ const DomainErrorTranslator = {
     // LoginUser errors
     'LOGIN_USER.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError('harus memasukkan email dan password'),
     'LOGIN_USER.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError('email dan password harus string'),
+    'BCRYPT_PASSWORD_HASH.PASSWORD_NOT_MATCH': new AuthenticationError('email atau password salah'),
 
     // Authentication errors
     'REFRESH_AUTHENTICATION.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError('property yang dibutuhkan tidak ada'),

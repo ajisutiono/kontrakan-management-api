@@ -16,7 +16,9 @@ class JwtTokenManager extends TokenManager {
   }
 
   async createRefreshToken(payload) {
-    return this._jwt.sign(payload, config.token.refreshTokenKey)
+    return this._jwt.sign(payload, config.token.refreshTokenKey, {
+      expiresIn: config.token.refreshTokenAge,
+    })
   }
 
   async verifyRefreshToken(token) {

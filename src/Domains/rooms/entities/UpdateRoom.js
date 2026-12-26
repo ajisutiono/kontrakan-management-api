@@ -46,6 +46,15 @@ class UpdateRoom {
     if (price !== undefined && (!Number.isFinite(price) || price < 0)) {
       throw new Error('UPDATE_ROOM.INVALID_PRICE')
     }
+
+    if (facilities !== undefined) {
+      const isInvalidFacility = (item) =>
+        typeof item !== 'string' || item.trim() === '' || item.length > 50
+
+      if (facilities.length > 20 || facilities.some(isInvalidFacility)) {
+        throw new Error('UPDATE_ROOM.INVALID_FACILITIES')
+      }
+    }
   }
 }
 

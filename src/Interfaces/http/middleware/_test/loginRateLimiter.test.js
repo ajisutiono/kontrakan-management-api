@@ -49,4 +49,24 @@ describe('loginRateLimiter middleware', () => {
 
     expect(blocked.status).toBe(429)
   })
+
+  it('should count failed attempts per x-real-ip header', async () => {
+    const app = createApp({ max: 2 })
+
+    await request(app).post('/login').set('X-Real-IP', '203.0.113.1')
+    await request(app).post('/login').set('X-Real-IP', '203.0.113.1')
+    const blocked = await request(app).post('/login').set('X-Real-IP', '203.0.113.1')
+
+    expect(blocked.status).toBe(429)
+  })
+
+  it('should not block a different x-real-ip', async () => {
+    const app = createApp({ max: 2 })
+
+    await request(app).post('/login').set('X-Real-IP', '203.0.113.1')
+    await request(app).post('/login').set('X-Real-IP', '203.0.113.1')
+    const other = await request(app).post('/login').set('X-Real-IP', '203.0.113.2')
+
+    expect(other.status).toBe(401)
+  })
 })

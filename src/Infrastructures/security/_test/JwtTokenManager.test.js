@@ -58,8 +58,23 @@ describe('JwtTokenManager', () => {
 
       const refreshToken = await jwtTokenManager.createRefreshToken(payload)
 
-      expect(mockJwtToken.sign).toBeCalledWith(payload, config.token.refreshTokenKey)
+      expect(mockJwtToken.sign).toBeCalledWith(
+        payload,
+        config.token.refreshTokenKey,
+        { expiresIn: config.token.refreshTokenAge },
+      )
       expect(refreshToken).toBe('mock_token')
+    })
+
+
+    it('should contain exp equal to iat + refreshTokenAge', async () => {
+      const jwtTokenManager = new JwtTokenManager({ jwt })
+
+      const token = await jwtTokenManager.createRefreshToken({ email: 'testing@mail.com' })
+      const { iat, exp } = await jwtTokenManager.decodePayload(token)
+
+      expect(exp).toBeDefined()
+      expect(exp - iat).toBe(config.token.refreshTokenAge)
     })
   })
 
@@ -82,6 +97,18 @@ describe('JwtTokenManager', () => {
 
       await expect(jwtTokenManager.verifyRefreshToken('valid_token'))
         .resolves.not.toThrow()
+    })
+
+
+    it('should reject expired refresh token', async () => {
+      vi.useFakeTimers()
+      const jwtTokenManager = new JwtTokenManager({ jwt })
+
+      const token = await jwtTokenManager.createRefreshToken({ email: 'testing@mail.com' })
+      vi.advanceTimersByTime((config.token.refreshTokenAge + 1) * 1000)
+
+      await expect(jwtTokenManager.verifyRefreshToken(token))
+        .rejects.toBeInstanceOf(InvariantError)
     })
   })
 

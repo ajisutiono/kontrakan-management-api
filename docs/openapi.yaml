@@ -34,7 +34,42 @@ components:
         message:
           type: string
           example: Invalid access token
-  
+    Room:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        room_number:
+          type: string
+          example: '01'
+        type:
+          type: string
+          example: 60/30
+        price:
+          type: number
+          example: 200000
+        facilities:
+          type: array
+          nullable: true
+          items:
+            type: string
+          example:
+            - bedroom
+            - dining room
+            - bed
+        status:
+          type: string
+          enum:
+            - available
+            - booked
+          example: available
+        owner_id:
+          type: string
+          format: uuid
+        owner_name:
+          type: string
+          example: Owner Name
 paths: 
   /api/users:
     post:

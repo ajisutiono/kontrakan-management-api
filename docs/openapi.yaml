@@ -15,7 +15,6 @@ tags:
   - name: Authentication
   - name: Rooms
   - name: Bookings
-  - name: Dashboard
 
 components:
   securitySchemes:
@@ -90,6 +89,23 @@ components:
           type: string
           enum: [active, cancelled]
           example: active
+    BookingListItem:
+      allOf:
+        - $ref: '#/components/schemas/Booking'
+        - type: object
+          properties:
+            tenant_name:
+              type: string
+              example: Tenant Name
+            room_number:
+              type: string
+              example: '01'
+            type:
+              type: string
+              example: 30/60
+            price:
+              type: number
+              example: 500000
     Pagination:
       type: object
       properties:
@@ -116,9 +132,6 @@ components:
           properties:
             pagination:
               $ref: '#/components/schemas/Pagination'
-    UserRole:
-      type: string
-      enum: [owner, tenant]
     RoomStatus:
       type: string
       enum: [available, booked]
@@ -150,7 +163,7 @@ paths:
                 email:
                   type: string
                   maxLength: 100
-                  description: Must contain "@". Maximum 100 characters.
+                  description: Must be a valid email address (for example name@domain.com). Maximum 100 characters.
                   example: email_user@mail.com
                 password:
                   type: string
@@ -193,7 +206,7 @@ paths:
                             example: owner
         '400':
           description: >-
-              Invalid payload: missing property, wrong data type, invalid name, invalid or too long email, weak password (see the password rules), invalid role, or email already registered.
+            Invalid payload: missing property, wrong data type, invalid name, invalid or too long email, weak password (see the password rules), invalid role, or email already registered.
           content:
             application/json:
               schema:
@@ -244,7 +257,7 @@ paths:
                         example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example-access-token
                       refreshToken:
                         type: string
-                        description: Used to request a new access token. Revoked by logging out.
+                        description: Used to request a new access token. Expires after 7 days and is revoked by logging out.
                         example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example-refresh-token
         '400':
           description: >-
@@ -255,6 +268,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           description: Email not registered or password incorrect. The message is the same for both cases on purpose.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many failed login attempts from the same IP address (limit 10 failed attempts per 15 minutes). Try again later.
           content:
             application/json:
               schema:
@@ -301,7 +320,7 @@ paths:
             Invalid request. Possible causes:
             - `refreshToken` is missing
             - `refreshToken` is not a string
-            - `refreshToken` is not a valid token
+            - `refreshToken` is not a valid token, or it has expired (7 days)
             - `refreshToken` is not found (already logged out)
           content:
             application/json:
@@ -380,13 +399,17 @@ paths:
                   example: 30/60
                 price:
                   type: number
-                  description: Room price as a number. Must not be 0.
+                  minimum: 0
+                  description: Room price as a number. Must be 0 or more; negative values are rejected.
                   example: 500000
                 facilities:
                   type: array
-                  description: Optional list of room facilities.
+                  description: Optional list of room facilities. Maximum 20 items.
+                  maxItems: 20
                   items:
                     type: string
+                    minLength: 1
+                    maxLength: 50
                   example:
                     - sleeping equipment
                     - bathroom
@@ -416,7 +439,7 @@ paths:
                         example: '01'
         '400':
           description: >-
-            Invalid payload: missing required property, wrong data type, or room_number / type too long.
+            Invalid payload: missing required property, wrong data type, room_number / type too long, negative price, invalid facilities, or a room_number already used by this owner.
           content:
             application/json:
               schema:
@@ -621,7 +644,8 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: '#/components/schemas/Room'
+                    type: object
+                    description: Result of the update.
         '400':
           description: Invalid room ID or payload. The payload must contain at least one property; values must have the documented types and limits. A room number already used by this owner is also rejected.
           content:
@@ -911,11 +935,17 @@ paths:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Booking'
+                          $ref: '#/components/schemas/BookingListItem'
+        '400':
+          description: >-
+            Invalid query parameters: `page` is not an integer of at least 1, `limit` is not an integer from 1 to 100, `status` is not `active` or `cancelled`, or `roomId` is not a valid UUID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           description: Missing or invalid authorization header, or invalid or expired access token.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-  

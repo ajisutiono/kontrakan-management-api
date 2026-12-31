@@ -224,6 +224,19 @@ describe('DomainErrorTranslator', () => {
       expect(translatedError.message).toBe(message)
     })
 
+    // BookingQuery errors
+    it.each([
+      ['BOOKING_QUERY.INVALID_PAGE', 'tidak dapat mengambil daftar booking karena page harus bilangan bulat minimal 1'],
+      ['BOOKING_QUERY.INVALID_LIMIT', 'tidak dapat mengambil daftar booking karena limit harus bilangan bulat antara 1 dan 100'],
+      ['BOOKING_QUERY.INVALID_STATUS', 'tidak dapat mengambil daftar booking karena status harus active atau cancelled'],
+      ['BOOKING_QUERY.INVALID_ROOM_ID', 'tidak dapat mengambil daftar booking karena roomId harus berupa UUID yang valid'],
+    ])('should translate %s correctly', (code, message) => {
+      const translatedError = DomainErrorTranslator.translate(new Error(code))
+
+      expect(translatedError).toBeInstanceOf(InvariantError)
+      expect(translatedError.message).toBe(message)
+    })
+
     // RoomId errors
     it('should translate ROOM_ID.INVALID_UUID', () => {
       const error = new Error('ROOM_ID.INVALID_UUID')

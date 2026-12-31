@@ -70,6 +70,58 @@ components:
         owner_name:
           type: string
           example: Owner Name
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+          example: '2026-10-01'
+        status:
+          type: string
+          enum: [active, cancelled]
+          example: active
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 25
+        totalPages:
+          type: integer
+          example: 3
+    PaginatedResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        meta:
+          type: object
+          properties:
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+    UserRole:
+      type: string
+      enum: [owner, tenant]
+    RoomStatus:
+      type: string
+      enum: [available, booked]
 paths: 
   /api/users:
     post:
@@ -474,3 +526,396 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/rooms/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Room UUID.
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Rooms]
+      summary: Get room details
+      description: Returns a room by its ID. Any authenticated user can view the room.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Room retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Room'
+        '400':
+          description: Room ID is not a valid UUID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Room was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Rooms]
+      summary: Update a room
+      description: Updates one or more room properties. Only the owner of the room can update it.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                room_number:
+                  type: string
+                  maxLength: 10
+                  example: '02'
+                type:
+                  type: string
+                  maxLength: 50
+                  example: 36/72
+                price:
+                  type: number
+                  minimum: 0
+                  example: 500000
+                facilities:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 50
+                  example: [shower, couch]
+                status:
+                  $ref: '#/components/schemas/RoomStatus'
+      responses:
+        '200':
+          description: Room updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Room'
+        '400':
+          description: Invalid room ID or payload. The payload must contain at least one property; values must have the documented types and limits. A room number already used by this owner is also rejected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Only the room owner can update the room.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Room was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags: [Rooms]
+      summary: Delete a room
+      description: Permanently deletes a room. Only its owner can delete it.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Room deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+        '400':
+          description: Room ID is not a valid UUID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Only the room owner can delete the room.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Room was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/me/rooms:
+    get:
+      tags: [Rooms]
+      summary: List my rooms
+      description: Returns all rooms owned by the authenticated owner, including available and booked rooms. Results are paginated and can be filtered by status and price.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/RoomStatus'
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        '200':
+          description: Owner rooms retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Room'
+        '400':
+          description: Invalid query parameters, including invalid page, limit, or price values.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Only owners can access their room list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/bookings:
+    post:
+      tags: [Bookings]
+      summary: Book a room
+      description: Creates a booking for an available room. Only tenants can create bookings; the authenticated user becomes the tenant.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [room_id, start_date]
+              properties:
+                room_id:
+                  type: string
+                  format: uuid
+                start_date:
+                  type: string
+                  format: date
+                  description: Booking start date accepted by the server as a parseable date string.
+                  example: '2026-10-01'
+      responses:
+        '201':
+          description: Booking created and room marked as booked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        '400':
+          description: Missing or invalid room_id/start_date, or the room is not available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Only tenants can create bookings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Room was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/bookings/{id}/cancel:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Booking UUID.
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Bookings]
+      summary: Cancel a booking
+      description: Cancels an active booking. A tenant can cancel their own booking; an owner can cancel a booking for a room they own.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Booking cancelled and room made available again
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        '400':
+          description: Booking ID is invalid or the booking has already been cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: User is not authorized to cancel this booking.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Booking was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/me/bookings:
+    get:
+      tags: [Bookings]
+      summary: List my bookings
+      description: Tenants receive their own bookings; owners receive bookings associated with rooms they own. Results can be filtered and paginated.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, cancelled]
+        - name: roomId
+          in: query
+          description: Filter bookings by room UUID.
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        '200':
+          description: Bookings retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Booking'
+        '401':
+          description: Missing or invalid authorization header, or invalid or expired access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  

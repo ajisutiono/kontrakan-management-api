@@ -735,4 +735,43 @@ describe('Bookings API', () => {
       })
     })
   })
+
+
+  describe('when GET /api/me/bookings with invalid query', () => {
+    let accessToken
+
+    beforeEach(async () => {
+      const hashedPassword = await bcrypt.hash('Password1!', 10)
+
+      await UsersTableTestHelper.addUser({
+        name: 'Tenant Name',
+        email: 'tenant@mail.com',
+        password: hashedPassword,
+        role: 'tenant',
+      })
+
+      const loginResponse = await request(server)
+        .post('/api/authentications')
+        .send({ email: 'tenant@mail.com', password: 'Password1!' })
+
+      accessToken = loginResponse.body.data.accessToken
+    })
+
+    it.each([
+      ['page is 0', 'page=0', 'tidak dapat mengambil daftar booking karena page harus bilangan bulat minimal 1'],
+      ['page is not numeric', 'page=abc', 'tidak dapat mengambil daftar booking karena page harus bilangan bulat minimal 1'],
+      ['limit is negative', 'limit=-1', 'tidak dapat mengambil daftar booking karena limit harus bilangan bulat antara 1 dan 100'],
+      ['limit is above 100', 'limit=101', 'tidak dapat mengambil daftar booking karena limit harus bilangan bulat antara 1 dan 100'],
+      ['status is unknown', 'status=foo', 'tidak dapat mengambil daftar booking karena status harus active atau cancelled'],
+      ['roomId is not a UUID', 'roomId=abc', 'tidak dapat mengambil daftar booking karena roomId harus berupa UUID yang valid'],
+    ])('should response 400 when %s', async (_, queryString, message) => {
+      const response = await request(server)
+        .get(`/api/me/bookings?${queryString}`)
+        .set('Authorization', `Bearer ${accessToken}`)
+
+      expect(response.status).toBe(400)
+      expect(response.body.status).toBe('fail')
+      expect(response.body.message).toBe(message)
+    })
+  })
 })

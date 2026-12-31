@@ -1,4 +1,5 @@
 import asyncHandler from '../../../../../Commons/utils/asyncHandler.js'
+import BookingQuery from '../../../../../Domains/bookings/entities/BookingQuery.js'
 
 class MyBookingsController {
   constructor(container) {
@@ -6,14 +7,7 @@ class MyBookingsController {
   }
 
   getMyBookings = asyncHandler(async (req, res) => {
-    const { page, limit, status, roomId } = req.query
-
-    const finalPage = Number.isNaN(Number(page)) ? 1 : Number(page)
-    const finalLimit = Number.isNaN(Number(limit)) ? 10 : Number(limit)
-
-    const filters = {}
-    if (status) filters.status = status
-    if (roomId) filters.roomId = roomId
+    const { page, limit, filters } = BookingQuery.fromQueryString(req.query)
 
     const getMyBookingsUseCase = this._container.resolve('getMyBookingsUseCase')
 
@@ -21,8 +15,8 @@ class MyBookingsController {
       userId: req.user.id,
       userRole: req.user.role,
       filters,
-      page: finalPage,
-      limit: finalLimit,
+      page,
+      limit,
     })
 
     res.json({

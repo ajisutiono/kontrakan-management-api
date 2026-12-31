@@ -55,6 +55,13 @@ const DomainErrorTranslator = {
     // BookingId errors
     'BOOKING_ID.INVALID_UUID': new InvariantError('id booking harus berupa UUID yang valid'),
 
+
+    // BookingQuery errors
+    'BOOKING_QUERY.INVALID_PAGE': new InvariantError('tidak dapat mengambil daftar booking karena page harus bilangan bulat minimal 1'),
+    'BOOKING_QUERY.INVALID_LIMIT': new InvariantError('tidak dapat mengambil daftar booking karena limit harus bilangan bulat antara 1 dan 100'),
+    'BOOKING_QUERY.INVALID_STATUS': new InvariantError('tidak dapat mengambil daftar booking karena status harus active atau cancelled'),
+    'BOOKING_QUERY.INVALID_ROOM_ID': new InvariantError('tidak dapat mengambil daftar booking karena roomId harus berupa UUID yang valid'),
+
     // RoomQuery errors
     'ROOM_QUERY.INVALID_PAGE': new InvariantError('tidak dapat mengambil daftar kamar karena page harus bilangan bulat minimal 1'),
     'ROOM_QUERY.INVALID_LIMIT': new InvariantError('tidak dapat mengambil daftar kamar karena limit harus bilangan bulat antara 1 dan 100'),
